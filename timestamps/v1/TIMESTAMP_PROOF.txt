@@ -11,7 +11,7 @@ Timestamp Status at a Glance
 - Proof Package Generated: 2026-12-20 18:33:08 UTC
 - Manifest (SHA256SUMS.txt) SHA-256: f06ffb1559f2ee968c5c58154eb84472c2d797c4512b00ac56b07adbf03af95b
 - RFC 3161 Trusted Timestamp (Instant UTC): VERIFIED — 2026-12-20 18:33:06 UTC (signed by DigiCert, serial 0xB147C5B032A1C364EE103B1609D239F8; verified locally with OpenSSL against system CA root bundle)
-- OpenTimestamps (Bitcoin Blockchain): Pending Bitcoin confirmation — submitted 2026-12-20 18:33 UTC (4 public Bitcoin calendar(s) committed; Bitcoin block inclusion typically completes in 1–2 hours; not yet Bitcoin-confirmed)
+- OpenTimestamps (Bitcoin Blockchain): Confirmed in Bitcoin block #980967 at 2026-12-20 18:45:50 UTC (block hash 00000000000000000001574bdee24f5743b96a75943ec6498a1516a7e7a3675c; cryptographically verified merkle root)
 
 Certified Files & Exact SHA-256 Fingerprints
 --------------------------------------------
@@ -24,8 +24,8 @@ Cryptographic Proof Files in This Folder
 ----------------------------------------
 - RFC 3161 (.tsr): SHA256SUMS.txt.tsr certifies SHA256SUMS.txt (SHA-256 f06ffb1559f2ee968c5c58154eb84472c2d797c4512b00ac56b07adbf03af95b) at 2026-12-20 18:33:06 UTC via DigiCert (http://timestamp.digicert.com), status: VERIFIED.
 - RFC 3161 (.tsr): one_loop_mass_gap_2d_principal_chiral_models_v1.pdf.tsr certifies one_loop_mass_gap_2d_principal_chiral_models_v1.pdf (SHA-256 9ac425f5409c6a371fc1c716dd5ca379f6f8ba3d445ee0a64f83e7ea29bc1954) at 2026-12-20 18:33:06 UTC via DigiCert (http://timestamp.digicert.com), status: VERIFIED.
-- OpenTimestamps (.ots): SHA256SUMS.txt.ots certifies SHA256SUMS.txt (SHA-256 f06ffb1559f2ee968c5c58154eb84472c2d797c4512b00ac56b07adbf03af95b) — Pending Bitcoin confirmation — submitted 2026-12-20 18:33 UTC (calendars: https://alice.btc.calendar.opentimestamps.org, https://bob.btc.calendar.opentimestamps.org, https://btc.calendar.catallaxy.com, https://finney.calendar.eternitywall.com).
-- OpenTimestamps (.ots): one_loop_mass_gap_2d_principal_chiral_models_v1.pdf.ots certifies one_loop_mass_gap_2d_principal_chiral_models_v1.pdf (SHA-256 9ac425f5409c6a371fc1c716dd5ca379f6f8ba3d445ee0a64f83e7ea29bc1954) — Pending Bitcoin confirmation — submitted 2026-12-20 18:33 UTC (calendars: https://alice.btc.calendar.opentimestamps.org, https://bob.btc.calendar.opentimestamps.org, https://btc.calendar.catallaxy.com, https://finney.calendar.eternitywall.com).
+- OpenTimestamps (.ots): SHA256SUMS.txt.ots certifies SHA256SUMS.txt (SHA-256 f06ffb1559f2ee968c5c58154eb84472c2d797c4512b00ac56b07adbf03af95b) — Confirmed in Bitcoin block #980967 at 2026-12-20 18:45:50 UTC (block 00000000000000000001574bdee24f5743b96a75943ec6498a1516a7e7a3675c).
+- OpenTimestamps (.ots): one_loop_mass_gap_2d_principal_chiral_models_v1.pdf.ots certifies one_loop_mass_gap_2d_principal_chiral_models_v1.pdf (SHA-256 9ac425f5409c6a371fc1c716dd5ca379f6f8ba3d445ee0a64f83e7ea29bc1954) — Confirmed in Bitcoin block #980967 at 2026-12-20 18:45:50 UTC (block 00000000000000000001574bdee24f5743b96a75943ec6498a1516a7e7a3675c).
 
 Public Links & Third-Party Web Archives
 ---------------------------------------
