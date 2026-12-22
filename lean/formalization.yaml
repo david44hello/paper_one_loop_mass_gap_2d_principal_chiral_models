@@ -1,0 +1,188 @@
+version: v0.4
+project:
+  name: >-
+    One-loop mass-gap law for 2D principal chiral models, given three statements based on Liu
+  description: >-
+    The principal chiral model on the square lattice has a spin in a compact group G at every site and
+    the interaction Re Tr(rho(x)* rho(y)) between neighbours at inverse temperature beta. G is connected
+    with a simple non-Abelian Lie algebra, and rho is any faithful unitary representation. Theorem 1.1
+    of the source paper: take a Gibbs state on Z^2 that is invariant under translations and the time
+    reflection and reflection-positive through sites and bonds. For every beta > 0 it is invariant under
+    the group G_eff of left and right multiplications, the transfer operator has norm below one on the
+    complement of the invariant vectors, and every nontrivial irreducible type pi of G_eff occurs with a
+    positive finite gap m_pi. As beta tends to infinity, -log(m_pi)/beta tends to 8 pi / c_G, uniformly
+    in the states, where c_G is the adjoint Casimir number in the trace metric of rho. The same limit
+    holds on the whole complement of the invariant vectors. For SU(N) with N >= 2 in its defining
+    representation the limit is 4 pi / N. Both main theorems are proved from one hypothesis that Lean
+    does not prove, LiuStatements: three statements based on a preprint of D. Z. Liu (Zenodo, 2026),
+    namely Proposition 5.1, one short step printed in Section 6.9, and Proposition 7.5. Two short
+    remarks of the source paper on their use are part of this hypothesis. Two more compared theorems
+    need no such hypothesis: SU(N) with N >= 2 is one of these groups, and for each of these groups and
+    every beta > 0 there is a Gibbs state that is invariant under translations and the time reflection
+    and reflection-positive through sites and bonds. The other six are lemmas that the definitions use,
+    for example that the time shift is a contraction. Nothing is claimed about the invariant sector,
+    ratios of masses or uniqueness of the states.
+  authors: [Dave Goel]
+  license: Apache-2.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [math-ph, hep-lat, math.PR]
+  msc2020: ["81T25", "82B20", "82B28"]
+sources:
+- title: >-
+    One-Loop Mass-Gap Law Proven in Every Charged Sector of 2D Principal Chiral Models
+  authors: [Dave Goel]
+  id: 10.5281/zenodo.25459697
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25459697
+  relationship: formalizes
+  note: >-
+    Preprint. 10.5281/zenodo.25459697 is the concept DOI for all versions, and 10.5281/zenodo.25532519
+    is version 2 of December 22, 2026. The compared statements follow Theorem 1.1 and the case SU(N) of
+    version 2.
+- title: >-
+    Exponential decay of charged correlations at all temperatures in two-dimensional lattice sigma
+    models with non-Abelian symmetry
+  authors: ["D. Z. Liu"]
+  id: https://zenodo.org/records/23849842
+  type: paper
+  location: https://zenodo.org/records/23849842
+  relationship: background
+  note: >-
+    The source of the hypothesis LiuStatements: Proposition 5.1, one short step printed in Section 6.9,
+    and Proposition 7.5. They are not proved in Lean.
+- title: "Sharp mass bounds for the two-dimensional O(4) model"
+  authors: ["OpenAI"]
+  id: https://github.com/openai/math/blob/main/preprints/Sharp-mass-bounds-for-the-two-dimensional-O4-model-September-23-2026/paper.pdf
+  type: paper
+  location: https://github.com/openai/math/blob/main/preprints/Sharp-mass-bounds-for-the-two-dimensional-O4-model-September-23-2026/paper.pdf
+  relationship: background
+  note: >-
+    Manuscript of September 23, 2026. The source paper takes over Lemmas 4.1, 4.2, B.1 and D.1. The
+    library proves them in the form that the paper uses.
+related_formalizations:
+- id: https://github.com/david44hello/paper_one_loop_mass_gap_2d_principal_chiral_models/tree/7e38cd18be939f0ef60f084b85fb8a396db9328e/lean
+  relationship: builds-on
+  note: >-
+    The Lean files published with version 2 of the same paper. They prove the same two main theorems,
+    thm_1_1_model_from_general_facts and thm_1_1_suN_from_general_facts, and compare 34 statements with
+    a challenge file that imports the definitions of the library. The present package reuses that
+    library. Its challenge file states ten theorems with every definition they need and imports only
+    Mathlib. The checks of version 2 belong to its own files. This package was built and compared anew.
+prover:
+  name: Lean
+  version: v4.35.0
+dependencies:
+- name: mathlib
+  version: v4.35.0
+artifacts:
+  lean_root: .
+  lean_toolchain: lean-toolchain
+  lakefile: lakefile.toml
+  lake_manifest: lake-manifest.json
+  challenge_module: RegistryChallenge
+  solution_module: RegistrySolution
+  comparator_config: comparator.json
+  verification_script: scripts/check.sh
+  readme: README.md
+  reading_guide: WHAT_TO_READ.md
+  claim_map: CLAIM_MAP.tsv
+  axiom_probe: PrintAxioms.lean
+  frozen_manifest: FROZEN_STATEMENTS_SHA256SUMS
+summary:
+  title: >-
+    The mass gap of 2D principal chiral models at low temperature, given three statements based on Liu
+  abstract: >-
+    Lean 4 proofs for a paper on the two-dimensional lattice model with spins in a compact connected
+    group with a simple Lie algebra. The mass gap in every nontrivial symmetry sector is positive at
+    every temperature and closes, on the logarithmic scale, at the rate 8 pi / c_G that the one-loop
+    calculation predicts, uniformly in the reflection-positive translation-invariant Gibbs states. For
+    SU(N) with N >= 2 in its defining representation the rate is 4 pi / N. The statement speaks about
+    the actual objects: Haar measure, Gibbs states in infinite volume, the reflection Hilbert space, its
+    transfer operator and the sectors of its symmetry group. The theorem is proved from one hypothesis,
+    three statements based on a preprint of D. Z. Liu that are not proved in Lean. Without a hypothesis
+    from another work, Lean proves that SU(N) with N >= 2 is one of the groups, and that
+    translation-invariant Gibbs states with reflection positivity through sites and bonds exist at every
+    temperature. The proofs use Mathlib.
+status:
+  completeness: conditional
+  scope: >-
+    Four compared theorems: Theorem 1.1 of the paper, its case SU(N), that SU(N) is one of the groups of
+    the theorem, and that the class of states is not empty. The first two have the hypothesis
+    LiuStatements. Six more compared theorems are lemmas that the definitions use. The library states 31
+    further results on single sections of the paper, which are not compared: 15 without such a
+    hypothesis, one from LiuStatements, and 15 that take properties of their section as hypotheses. Lean
+    constructs these properties for the model, those of the screening from LiuStatements. The exception
+    is the numerical bounds in liu_prop_6_4_sqrt_correction, which the main theorems do not use.
+    CLAIM_MAP.tsv lists all of them. The curvature formula that turns 8 pi / c_G into 2 pi / lambda is
+    not formalized.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    models: []
+    tool_setup: "Written with the help of AI."
+fidelity:
+  divergences: >-
+    (1) LiuStatements is a hypothesis of the two main theorems. In liu_prop_7_5 it is taken for every
+    side of the squares with the two properties that Liu's Section 7 uses, not only for the side of
+    Theorem 6.1 there, and in liu_short_step the short step is taken as Liu states it although the paper
+    corrects a weight in the proof of his Proposition 6.4. The paper remarks at the end of its Section
+    2.1 that the same correction applies to the short steps. This remark is not formalized. (2) Liu's
+    constant kappa is replaced by the dimension of the representation, which is at least as large. This
+    makes the hypothesis weaker. (3) A state is asked to have the real parts of the two reflection forms
+    at least zero and to be invariant under the site reflection. In the paper this invariance follows
+    from positivity for all complex functions. The class of states is the same. (4) The number c_G is
+    fixed by the sum of the squared norms of the commutators of an orthonormal basis, which is c_G times
+    the dimension. (5) The clause on the complement of the left-invariant vectors is proved at the end
+    of Section 5 of the paper and is not part of its printed Theorem 1.1. (6) The constant 2 pi / lambda
+    of the abstract appears here only as 8 pi / c_G.
+review:
+  status: agent-reviewed
+  reviewers: []
+  notes: "The statements were compared with the paper, and the proofs were checked with Lean's kernel and lake comparator."
+alignment:
+  namespace: PCMMassGap
+  statements:
+  - source: "Theorem 1.1, given LiuStatements. For every group of the paper, every beta > 0 and every state: invariance under G_eff, norm of the transfer operator below one on the complement of the invariant vectors, every nontrivial type occurs with a positive finite gap, and as beta tends to infinity, -log(gap)/beta tends to 8 pi / c_G uniformly in the states, for each nontrivial type, on the complement of the invariant vectors and on the complement of the left-invariant vectors."
+    lean: PCMMassGap.thm_1_1_model_from_general_facts
+    module: RegistryChallenge
+    status: proved
+  - source: "The case SU(N) of Theorem 1.1 for N >= 2 in the defining representation, given LiuStatements: the three limits are 4 pi / N."
+    lean: PCMMassGap.thm_1_1_suN_from_general_facts
+    module: RegistryChallenge
+    status: proved
+  - source: "Section 1: SU(N) with N >= 2 in the defining representation is one of the groups of Theorem 1.1, with c_G = 2N."
+    lean: PCMMassGap.suN_is_simple_nonabelian_model
+    module: RegistryChallenge
+    status: proved
+  - source: "Section 1: for every group of Theorem 1.1 and every beta > 0 there is a translation-invariant Gibbs state with reflection positivity through sites and bonds, so Theorem 1.1 is not empty."
+    lean: PCMMassGap.exists_rpState
+    module: RegistryChallenge
+    status: proved
+  - source: "Section 5.2, used in the definition of the transfer operator: the time shift by one step does not increase the seminorm of the reflection form."
+    lean: PCMMassGap.shiftPosObs_contraction
+    module: RegistryChallenge
+    status: proved
+  - source: "Section 5.2, used in the definition of the symmetry operators: in a state that is invariant under G_eff, the action of G_eff on observables keeps the seminorm."
+    lean: PCMMassGap.geffActPosObs_norm
+    module: RegistryChallenge
+    status: proved
+  - source: "Section 5.2, used in the definitions of the transfer operator and of the symmetry operators: a linear map of the observables that does not increase the seminorm respects the classes of observables."
+    lean: PCMMassGap.embedPosObs_congr
+    module: RegistryChallenge
+    status: proved
+  - source: "Section 5.2, used in the definition of the Hilbert space: the reflection form is Hermitian, additive in the first argument, and conjugate-homogeneous there."
+    lean: PCMMassGap.reflectionForm_sesquilinear
+    module: RegistryChallenge
+    status: proved
+  - source: "Used in the definition of the model SU(N): SU(N) is compact."
+    lean: PCMMassGap.suN_compactSpace
+    module: RegistryChallenge
+    status: proved
+  - source: "Used in the definition of the model SU(N): SU(N) has more than one element for N >= 2."
+    lean: PCMMassGap.suN_exists_ne_one
+    module: RegistryChallenge
+    status: proved
