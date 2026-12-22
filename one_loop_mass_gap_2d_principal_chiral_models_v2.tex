@@ -1,0 +1,1840 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,booktabs,enumitem,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{xcolor,eso-pic}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\usepackage{xurl}
+
+\hypersetup{
+  pdftitle={One-Loop Mass-Gap Law Proven in Every Charged Sector of 2D Principal Chiral Models},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\makeatletter
+\def\paragraph{\@startsection{paragraph}{4}{\z@}{6pt plus 2pt minus 1pt}{-0.75em}{\normalfont\bfseries}}
+\makeatother
+
+\title[One-Loop Mass-Gap Law in 2D Principal Chiral Models]{One-Loop Mass-Gap Law Proven in Every Charged Sector of 2D Principal Chiral Models}
+\author{Dave Goel}
+\subjclass[2020]{Primary 82B20; Secondary 81T25, 82B28, 22E46}
+\keywords{principal chiral model, mass generation, spectral gap, lattice sigma models, renormalization group, reflection positivity}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25459698}{December 20, 2026, 18:32 UTC}\footnotemark[1]\;\textperiodcentered\;\href{https://mathpreprints.org/DRXMD.POGKP}{mathpreprints.org/DRXMD.POGKP}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+We prove the one-loop law for every nontrivial left-right symmetry
+sector of the two-dimensional lattice principal chiral model on
+a compact connected group with simple non-Abelian Lie algebra.
+Use any faithful unitary representation, nearest-neighbor weight
+$\exp(\beta\operatorname{Re}\operatorname{Tr}(U^*V))$ and the induced
+trace metric with Ricci tensor $\lambda$ times the metric.
+In every translation-invariant Gibbs state with site and bond
+reflection positivity, the transfer spectrum outside the invariant
+subspace has a positive gap at every finite positive $\beta$.
+Each fixed nontrivial irreducible representation of the effective
+symmetry group occurs and the negative logarithm of its gap divided
+by $\beta$ converges uniformly over these states to $2\pi/\lambda$.
+This includes sectors invisible to a single spin.
+For $\mathrm{SU}(N)$ with the standard trace the answer is $4\pi/N$.
+The proof uses noncommuting rotations, a lattice flow calibrated by
+a finite-volume calculation, and separated charged probes.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{Public chronology (UTC; \href{https://mathpreprints.org/DRXMD.POGKP}{mathpreprints.org/DRXMD.POGKP} and \href{https://github.com/david44hello/paper_one_loop_mass_gap_2d_principal_chiral_models/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]
+\item \textbf{2026-12-20, 18:32 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25459698}{doi:10.5281/zenodo.25459698} (latest \href{https://doi.org/10.5281/zenodo.25459697}{25459697}) \textperiodcentered{} \href{https://github.com/david44hello/paper_one_loop_mass_gap_2d_principal_chiral_models/tree/v1}{GitHub v1} \textperiodcentered{} \href{https://mathpreprints.org/DRXMD.POGKP/mv1/}{mv1}
+\item \textbf{2026-12-22, 15:41 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25532519}{doi:10.5281/zenodo.25532519} \textperiodcentered{} \href{https://github.com/david44hello/paper_one_loop_mass_gap_2d_principal_chiral_models/tree/v2}{GitHub v2} \textperiodcentered{} \href{https://mathpreprints.org/DRXMD.POGKP/mv2/}{mv2}
+\end{itemize}}
+\footnotetext[2]{Lean~4 source: \url{https://github.com/david44hello/paper_one_loop_mass_gap_2d_principal_chiral_models/tree/v2/lean} (checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32). 16 of 34 checked statements (including Lemmas~4.1 and~4.2 of \cite{O4} in the form used here, not in full generality) are proved unconditionally, and 18 (3---Theorem~\ref{thm:main}, its $\mathrm{SU}(N)$ case, and the screening properties they use, all for the objects of this paper---from one unformalized group of cited results based on \cite{Liu} (Zenodo, 2026): Proposition~5.1, one short step printed in Section~6.9, and Proposition~7.5, together with two short remarks of this paper on their use: the corrected weight for the short steps at the end of Section~2.1 (\texttt{liu\_short\_step}), and that Section~7 of \cite{Liu} holds for every side with the two properties in (6.1) of \cite{Liu}, in Section~2.4 (\texttt{liu\_prop\_7\_5}), and 15 intermediate statements taking their section properties as inputs, with those used by Theorem~\ref{thm:main} proved in Lean and the screening properties proved from the same \cite{Liu} group) are proved from explicit hypotheses passed as theorem inputs (not custom Lean axioms, with the \cite{Liu} group and the two short remarks not formalized in Lean). The curvature formula behind $2\pi/\lambda$ (where $\lambda$ is defined as $c_G/4$) is not formalized in Lean.}
+
+\section{Introduction}
+A spin at a site of $\mathbb Z^2$ takes values in a compact connected
+Lie group $G$ with simple non-Abelian Lie algebra $\mathfrak g$.
+Fix a faithful finite-dimensional unitary representation $\rho$.
+Use Haar probability and multiply by
+$\exp(\beta\operatorname{Re}\operatorname{Tr}(\rho(x)^*\rho(y)))$
+on each nearest-neighbor pair of spins $x,y$. The Gibbs specification
+uses all bonds incident to the region being conditioned.
+The left and right translations give the effective symmetry group
+$G_{\mathrm{eff}}=(G\times G)/\operatorname{diag} Z(G)$. A single spin sees only
+part of its representation theory. Our result describes the following
+two features of the transfer spectrum.
+\begin{itemize}
+\item The entire complement of the $G_{\mathrm{eff}}$-fixed space has a positive gap.
+\item Every fixed nontrivial type has the same leading exponential
+scale for the gap, including types requiring products of observables.
+\end{itemize}
+
+Give $\mathfrak g$ the inner product
+$-\operatorname{Tr}(\rho_*(X)\rho_*(Y))$. With $a$ ranging over an
+orthonormal basis, $-\sum_a{\rm ad}_a^2=c_G I$ by simplicity.
+The bi-invariant metric has $\operatorname{Ric}=(c_G/4)g$, by the
+curvature formula $R(X,Y)Z=-[[X,Y],Z]/4$.
+Consider translation-invariant Gibbs states with reflection positivity
+through both sites and bonds in the time direction. These include
+subsequential limits along even periodic squares. We use the positive
+contraction $T$ of one time step in the reflection Hilbert space,
+constructed in Section~\ref{sec:charged-transfer}.
+
+\begin{theorem}\label{thm:main}
+For each $\beta>0$ these states are invariant under $G_{\mathrm{eff}}$.
+On the orthogonal complement of the invariant vectors the norm of
+$T$ is strictly below one. For each nontrivial irreducible type $\pi$
+of $G_{\mathrm{eff}}$, the isotypic space $\mathcal H_\pi$ is nonzero and
+$m_\pi=-\log\|T|_{\mathcal H_\pi}\|$ is strictly positive and finite.
+For fixed $\pi$, uniformly in the indicated states,
+\[
+            \lim_{\beta\to\infty}\frac{-\log m_\pi}{\beta}
+               =\frac{8\pi}{c_G}.
+\]
+The same limit holds with the entire nontrivial subspace in place of
+$\mathcal H_\pi$.
+\end{theorem}
+
+For $\mathrm{SU}(N)$ in the defining representation the adjoint
+trace form is $2N$ times the defining trace form, as seen by writing
+the commutator on matrices as left minus right multiplication and
+taking the trace of its square. Thus $c_G=2N$.
+The result concerns logarithmic rates. It leaves open the detailed
+mass ratios and the spectrum of invariant observables.
+
+\paragraph{Comparison and proof.}
+For the spherical $\mathrm{SU}(2)$ case, with the corresponding
+rescaling of the coupling, \cite{O4} gives sharper bounds for
+the full periodic gap. Liu \cite{Liu} proves all-temperature charged
+screening for compact semisimple symmetries. His length exponent
+for our interaction is $4\pi/\Gamma_G$ using rotations in a maximal
+torus. Already for $\mathrm{SU}(N)$ the torus Casimir on any root
+space is at most two in the defining normalization
+(the roots are differences of coordinate functionals), so for $N>2$
+this estimate does not give the claimed rate.
+Liu identifies the obstruction to using all axes in Section 2.5.
+In Section~\ref{sec:screen} we use ordered differentiation to get
+the coefficient $8\pi/c_G$ with the full adjoint Casimir.
+
+The matching bound needs a source of persistent correlations.
+Section~\ref{sec:block-closure} transfers the weak-coupling
+transformation of \cite{O4} to group targets. Section~\ref{sec:drift}
+determines the drift by pinning a single spin.
+We stop while the retained inverse coupling is still large.
+A relative entropy estimate then gives nearby alignment in every
+state under consideration. In Section~\ref{sec:charged-transfer}
+we combine this alignment in time with separation in space to
+produce probes of every type, completing the proof.
+No continuum limit or uniqueness of Gibbs states is used.
+
+\section{The stiffness loss from all infinitesimal rotations}\label{sec:screen}
+
+We prove a quantitative form of screening. Distances are in microscopic
+lattice units with the maximum norm. A function of spins in $A$ has zero
+left average if its integral under simultaneous left translation is zero
+at each configuration. Right averages have the analogous meaning.
+
+\begin{proposition}\label{prop:screen}
+On finite square-lattice subgraphs allow arbitrary pins and replace
+$\beta$ on each edge by a real number of modulus at most $\beta$.
+If $F$ is bounded and has zero left or zero right average, then
+\[
+ |\mathbb EF|\le C|A|\|F\|_\infty\exp(-a_\beta\,{\rm dist}(A,\text{pins})),
+ \qquad
+ -\log a_\beta\le (8\pi/c_G)\beta+O(\sqrt{\beta\log\beta})
+\]
+as $\beta\to\infty$, with $a_\beta>0$ at every finite $\beta$.
+\end{proposition}
+
+\begin{corollary}\label{cor:infinite}
+For any infinite-volume Gibbs state and bounded local functions
+$F,H$ on $A,D$ respectively, with $F$ of zero left or right
+average and distance $r={\rm dist}(A,D)\ge1$,
+\[
+ |\mathbb E_\mu FH|\le C|A|\,\|F\|_\infty\|H\|_\infty e^{-a_\beta r}.
+\]
+\end{corollary}
+\begin{proof}
+Take the finite set of sites at distance strictly less than $r$
+from $A$. Condition on its entire exterior, including $D$.
+By the nearest-neighbor Gibbs specification the conditional law
+inside is the law on the set together with its outer vertex boundary,
+with that boundary pinned. Every pin has distance exactly $r$
+from $A$. Edges between pins make constant factors only.
+Proposition~\ref{prop:screen} bounds the conditional mean of $F$
+uniformly for every such exterior. Multiplication by the measurable
+$H$ and integration give the result. The same construction with
+an arbitrary radius and $H=1$ proves vanishing of charged means.
+\end{proof}
+
+We use the pinned-square construction of \cite[Sections 4--7]{Liu},
+which extends \cite[Section 3]{O4}. We replace the long-step
+variance gain in \cite[Proposition 6.6]{Liu}. The issue with using all
+axes is described in \cite[Section 2.5]{Liu}. Our test is a sum of
+second derivatives in dual form. In its second moment we place
+\emph{both} derivatives of the higher frequency on the term of lower
+frequency. This avoids interchanging flows in different colours.
+
+\subsection{Inputs and conventions}
+In this section $L$ is the number of small cells per side of a square,
+unrelated to the fixed blocking factor used later. Use spins with
+left action, and $\Phi(x,y)=\operatorname{Re}\operatorname{Tr}
+(\rho(x)^*\rho(y))$. All orbital derivatives of fixed order are bounded.
+The constant $\kappa_2$ of \cite[(2.1)]{Liu} equals one, since
+$-\rho_*(a)^2$ is positive semidefinite with trace $|a|^2$.
+In estimates with three derivatives of a contact we also use the
+finite fifth derivative bound of this particular interaction.
+Inversion exchanges the two actions and preserves the interaction.
+
+We specify the inputs in some detail. Fields are on the unit square in
+rescaled coordinates, with two spatial components in $\mathfrak g$.
+All pairings below extend \emph{bilinearly} to complex fields.
+Write $d_s$ for the centered difference of step $1/s$,
+evaluated at the edge midpoint and multiplied by $s$.
+For a test $F$ let $X_s(F)$ be the derivative of the negative log
+weight on a pinned square of side $s$, when the second spin of each
+directed edge is multiplied on the left by $\exp(t F_e/s)$.
+Let $H_s(F,G)$ be the Hessian of the negative log partition function
+in these same exponential coordinates. Tangential boundary weights
+are halved. Thus $H_s$ is the expected contact (second derivative of
+the energy) minus the current covariance.
+
+Let $\kappa$ bound orbital derivatives through order four as in
+\cite[(2.1)]{Liu}. Take $B=\max(B_0,1+\beta\max(1,\kappa))$
+with $B_0$ large, and assume $H_R\le hI$ on constant
+fields for every permitted pinned cell of side $R$. In the long step
+$v=h+1$, $1\le h\le B$, $S=LR$, $\log(2+S)\le C_*B$ with the
+fixed constant allowed in \cite[(6.2)]{Liu}. Condition on the rings
+(boundaries of the $L^2$ cells). Write $H_c$ for the conditional cell
+form, using cell coordinates, and also for its matrix on constants.
+Cell tests below are restrictions pulled back to the cell.
+Let $z_c$ be the lower left corner and $F_c=F(z_c)$.
+With independent standard Gaussian vectors $n_c$ in $\mathfrak g^2$,
+put
+\[
+ j(F)=L^{-1}\sum_c\mathbb E_c X_R(F),\quad
+ C_c=(vI-H_c)^{1/2},\qquad
+ J(F)=j(F)+L^{-1}\sum_c F_c\cdot C_cn_c .
+\]
+Our $C_c$ is a square root. The conditional law of the currents is
+exactly \cite[(6.5)]{Liu} by adding the independent covariances there.
+For a real unit constant field $A$, total variance gives
+\begin{equation}\label{eq:totalvar}
+ H_S(A,A)=v-\operatorname{Var}J(A).
+\end{equation}
+
+Use a large fixed integer $b$ for the separation of frequency scales
+(the parameter $J$ of \cite[Section 6.6]{Liu}), and set
+\[
+ M=B^b,\quad K=L/B^{4b},\quad L\ge B^{10b},\quad
+ \mathcal A=\{k\in 2\pi\mathbb Z^2:M\le |k|\le K\},
+\]
+\[
+ T=\sum_{\mathcal A}|k|^{-2}=\frac{\log L-5b\log B}{2\pi}+O(M^{-1}).
+\]
+We use $\log L\le h$. Put $m=\lceil B^4\rceil$,
+$\psi(z)=\prod_{\mu=1}^2(1-\cos^{2m}(\pi z_\mu))$,
+$\chi=\psi^2$, $I_\chi=\int\chi^2=1-O(B^{-2})$.
+The symbol $P(B)$ denotes any of finitely many polynomial losses
+independent of $b$. We increase $b$ once to absorb these losses.
+Here and below $e_k(z)=\exp(i k\cdot z)$.
+
+We use three bounds from the cited argument.
+\begin{enumerate}
+\item The $L^p$ norms of $X_R(F)$ for any fixed $p<\infty$ are bounded by
+$P(B)\|F\|_{C^1}$ in cell coordinates, uniformly in the boundary
+\cite[Proposition 5.1]{Liu}. The corresponding bound holds for
+$J(F)$ in unit-square coordinates by conditional expectation of
+$X_S$ and the Gaussian $L^p$ bounds.
+\item For a compact mode $u=\xi e_k/|k|$ vanishing on the boundary
+and a test $F$ of opposite frequency, the Ward estimate
+\cite[(6.11)]{Liu} gives
+\begin{equation}\label{eq:warduse}
+ \mathbb E J(d_Su)J(F)=v\int d_Su\cdot F+O(P(B)/|k|+B^{-10}).
+\end{equation}
+Here we use bounded amplitudes with fixed polynomial derivative
+bounds, including centered gradients. More generally it suffices
+that after removing the opposite phases both amplitudes have these
+bounds. The covariance in the stiffness and the uncentered
+second moment differ in general. Here $\mathbb E X_S(d_S u)=0$
+by a change of free spin variables with identity boundary, so the
+mean product is zero. The uncentered contact cancellation in
+\cite[(4.5), (6.11)]{Liu} leaves a current tested against
+$[F,\bar u]$, where the bar denotes the mean of the two endpoint
+values of $u$ in the edge direction. This field has $C^1$ norm
+$P(B)/|k|$. Replacing cell forms by anchors costs $P(B)K/L$
+by \cite[Lemma 6.2]{Liu}. Anchor quadrature is exact for all our
+products since our tests are periodic trigonometric polynomials
+of band $O(K)\ll L$.
+\item For an orthonormal basis $(a)$ and spatial basis $(e_\mu)$ put
+$W(n)=\sum_{a,\mu}\mathbb E|J(a\otimes e_\mu\,\chi e_n)|^2$.
+The two-colour estimate \cite[Lemma 6.5 and the paragraph following it]{Liu} gives
+\begin{equation}\label{eq:transW}
+ \sum_{|n|\le4K}\frac{W(n)}{(M+|n|)^2}\le C v(v+1+\log L)\le C v^2
+\end{equation}
+in the long regime (where $v\ge 2$ and $\log L\le h<v$, giving the
+simplification $Cv^2$). This input uses one rotation axis at a time.
+It precedes the variance gain being replaced.
+\end{enumerate}
+
+\paragraph{Weight normalization in the third input.}
+We record the argument to remove a discrepancy between
+\cite[Proposition 6.4, p.~14]{Liu} and \cite[Section 3.6.2, p.~21]{O4}.
+The directions in the former display have a weight $w(k_i)$.
+Use $\sqrt{w(k_i)}$ as in the latter, since the direction enters
+the squared norm twice. Here are the details including the
+extension to all colours. In this paragraph only, use the larger
+cutoff $K'=L/B^b$ and the intermediate $K_2=L/B^{3b}$.
+For the dyadic weight $w$ of \cite[(3.38)]{O4} we use
+\begin{gather*}
+ T_w=\sum w\le C(1+\log L),\quad w*w\le C T_w w,\\
+ (m+|k|)\sqrt{w(k)}\le C,\quad
+ w(k)\ge c(M+|k|)^{-2}\quad (|k|\le K_2/2).
+\end{gather*}
+Use real orthonormal Fourier modes $\varphi_i$ and
+$u_i=\sqrt{w(k_i)}\psi\varphi_i$ up to $K'$.
+Parseval and the third bound give the gradient synthesis bound
+and the individual scaled derivative bounds of \cite[Proposition 6.3]{Liu}.
+For a unit colour $r$ in a positive frequency plane of $\operatorname{ad}_a$
+write $[a,r]=\omega r'$, $[a,r']=-\omega r$.
+Use $P_j^r=r\otimes d_S(\psi\varphi_j/|k_j|)$ on
+$2M\le |k_j|\le4M$, both real phases, and put
+\[
+ b_j=|k_j|^{-2},\qquad Y_{ji}=J(P_j^r u_i),\qquad
+ U_r=\sum_{j,i}b_j\mathbb E Y_{ji}^2 .
+\]
+We use here only Liu's single-axis conditional derivatives
+$\partial_i$ from (6.7)--(6.9) there, and let $N_*>0$ denote the
+adjustable accuracy exponent (controlled by choosing the initial
+accuracy parameter sufficiently large). For
+$D_j=\sum_i\partial_i^*Y_{ji}$ their adjoint identity and the
+derivative of $J(P_j^{r'}/\omega)$ give
+\[
+ \sum_j b_j \mathbb E J(P_j^{r'}/\omega)D_j
+ =U_r+O(B^{-N_*})\sqrt{U_r}.
+\]
+The gradient Ward bound gives a sum of squared first factors
+with weights $b_j$ at most $Cv/\omega^2$. In the second moment
+of $D_j$, the Hessian estimate (6.8) there costs $CvU_r$ after
+summation. Bound the crossed term by the sum of squares of the
+derivatives. By (6.9) there it costs at most
+\[
+ C\omega^2\sum_{j,i,l} b_j\mathbb E|J(P_j^{r'}u_i u_l)|^2
+       +O(B^{-N_*})
+ \le C\omega^2 T_w U_{r'}+O(B^{-N_*}).
+\]
+Indeed in complex modes the product weight is $w*w$. The extra
+factor $\psi$ has bounded Fourier absolute sum and shifts the
+weight by $O(m)$, within a bounded ratio. The tail beyond $K'-O(m)$
+is negligible by the weight tail in \cite[Section 3.6.1]{O4}.
+The derivative error uses $\sum_i\|P_j^r u_i\|_2^2\le CT_w$,
+so any required fixed accuracy follows by choosing the initial
+accuracy larger. Cauchy--Schwarz and the same bound with $r,r'$
+exchanged give $\max(U_r,U_{r'})\le Cv(v+T_w)$, since the
+positive frequencies of the fixed orbit are bounded away from zero.
+
+At each total frequency $n$ with $|n|\le4K$, use
+$w(n-k_j)\ge c(M+|n|)^{-2}$. In the centered gradient of
+$\psi e_{k_j}$ divided by $|k_j|$, after removing the carrier,
+the part containing the average of shifted $\psi$ is odd under
+$k_j\mapsto-k_j$ and the part containing its difference is even.
+Pair the squared norms and retain the odd square. Reflections of
+each frequency coordinate kill mixed entries. Each diagonal sum
+of $b_j\widehat k_{j,\mu}^2$ times the squared sinc multiplier
+is bounded below by a positive constant. Replacing the shifted
+average by $\psi$ costs $P(B)/S^2$ in Fourier absolute sum, absorbed
+by the crude $P(B)L$ moment bound. This yields \eqref{eq:transW}
+for $r$. Now use the finite spanning family of \cite[Lemma 3.4]{Liu}
+and the equality in law of the augmentations. The same correction
+applies in the short regime with the cutoffs of \cite[Section 6.6]{Liu}
+and $K=8M$, $K_2=256M$, yielding the bound $Cv(v+1)$ (using
+$v\ge B^{-D_0}$ and choosing the error powers larger than $10D_0+10$).
+
+\subsection{A first derivative with its error}
+In the formulas involving quadrature we take periodic trigonometric
+polynomials of band at most $20K$, which covers the products below.
+The potentials used for rotations vanish on the boundary.
+For a potential $u$ vanishing on the boundary define a vector field
+$D_u$ on the joint variables. Rotate the ring at $z$ with velocity
+$u(z)$ on the left, and assign the noise the velocity
+\[
+ [u(z_c),n_c]+L^{-1}C_c(d_Su)_c .
+\]
+The bracket acts on each spatial entry. Extend linearly to complex
+directions. With $Z(u)=J(d_Su)$, integration by parts gives
+\begin{equation}\label{eq:score}
+ \mathbb E D_u F=\mathbb E Z(u)F .
+\end{equation}
+Indeed the ring score follows by changing the cell interiors by the
+same rotation. The Gaussian rotation is skew and its translation is
+independent of $n_c$. No differentiation of a mixed Jacobian is
+needed. In fact the joint log density is the negative ring action
+minus $\sum_c|n_c|^2/2$ up to a constant. The divergence relative
+to the underlying product of Haar and Lebesgue measures is zero:
+the ring fields are invariant, the Gaussian rotation has trace zero
+and its translation is independent of the variable differentiated.
+The ring derivative of the action is $j(d_Su)$, and
+$n_c\cdot [u(z_c),n_c]=0$. One may multiply all tests by a radial
+cutoff of the joint noise of radius $r$ with gradient $O(1/r)$.
+The extra integrals tend to zero as $r\to\infty$ since at each fixed
+finite volume all the functions below and their indicated derivatives
+are polynomials in the noises with smooth bounded ring coefficients.
+This proves \eqref{eq:score} also after repeated differentiation.
+
+Write $B_u F=[F,\bar u]$ componentwise. Then
+\begin{equation}\label{eq:deriv}
+ D_u J(F)=v\int d_Su\cdot F + J(B_u F)+R(u,F).
+\end{equation}
+We give the estimates on $R$ needed to sum this formula. A mode of
+size $U$ and frequency scale $p$ here has sup norm $O(U)$ and
+derivatives of orders $r=1,2,3$ bounded by $P(B)Up^r$.
+Products use the product of sizes and the largest scale. For a field
+$F$ of size $V$ and scale $q$, $M\le p,q\le 4K$,
+\begin{align}
+ \|D_{w_1}\cdots D_{w_t} R(u,F)\|_{L^2(\mathbb P)}
+&\le P(B)\,pU V\,\frac{p+q+\sum_\nu p_{w_\nu}}{L}\prod_{\nu=1}^t U_\nu ,
+ \qquad 0\le t\le 2, \label{eq:res1}
+\end{align}
+where $w_\nu$ have sizes $U_\nu$ and scales $p_{w_\nu}\le4K$.
+For the family $f_i=a\chi e_k/|k|$, $i=(a,k)$, one also has
+\begin{equation}\label{eq:res2}
+ \sum_i\mathbb E|R(f_i,F)|^2
+       \le P(B) (K/L)^2 V^2 .
+\end{equation}
+In this last formula $F$ is fixed across $i$. The same bound applies
+to a family with the colours replaced by uniformly bounded
+frequency-dependent colours, with bounded multiplicity.
+
+\begin{proof}[Verification]
+The conditional derivative of $j(F)$ is
+$j(B_u F)+L^{-2}\sum_c H_c(d_Su,F)$ by differentiation inside the
+cell, including the derivative of its normalization
+\cite[Lemmas 4.3--4.4]{Liu}. The discrete endpoint average in $B_u$
+is exact. Differentiating the noise gives the complementary contact
+$L^{-2}\sum_c F_c\cdot(vI-H_c)(d_Su)_c$.
+Thus the deterministic remainder is
+\[
+ L^{-2}\sum_c \{H_c(d_Su,F)-H_c((d_Su)_c,F_c)\}.
+\]
+More explicitly, write $A_c={\rm ad}_{u(z_c)}$, acting in both
+columns, and let $\partial_u$ denote the ring part of $D_u$. Then
+\[
+ \partial_u C_c=[A_c,C_c]+E_c(u),\qquad
+ E_c(u)=\partial_{u-u(z_c)} C_c.
+\]
+Indeed change all interior spins by the same constant rotation as
+the ring and conjugate the tests. This conjugates the Hessian and
+its positive square root. Differentiating $C_cn_c$ now gives
+$A_c C_c n_c+E_c(u)n_c+L^{-1}C_c^2(d_Su)_c$.
+Skew adjointness moves $A_c$ onto $F_c$ with the minus sign.
+Thus the other remainder is exactly
+\[
+ L^{-1}\sum_c
+ \left\{ F_c\cdot E_c(u)n_c+
+       ([F_c,u(z_c)]-(B_u F)_c)\cdot C_c n_c\right\}.
+\]
+Its coefficient at $n_c$ is bounded by $P(B)L^{-1}V pU/L$.
+The difference of $\bar u$
+from this constant costs $P(B)pU/S$ at the anchor. The remaining
+ring derivative acts by $u-u(z_c)$.
+
+For clarity, the differentiated bounds used here follow from the
+cell moment estimate as follows. A derivative by a profile $w$ of
+size $U_w$ and scale $p_w$ is evaluated by rotating the entire cell
+including the integration variables. A constant rotation differentiates
+only the colours of the tests. The residual profile has cell $C^1$
+norm at most $P(B)p_w U_w/L$. Its log weight derivative is a cell
+current with test the cell gradient, of cell $C^1$ norm at most
+$P(B)p_w U_w/L$. Derivatives of that current are bracket currents
+and bounded second contacts by the same first variation. In further
+derivatives each differentiated bond tensor under a common rotation
+only rotates its arguments. A remaining derivative on its relative
+argument brings the difference of endpoint velocities. After two
+differences the cell sum is bounded since $R^2 R^{-2}=1$ for cell
+side $R$. More explicitly, expand the rotated bond using the relative
+product of endpoint rotations. Each positive-order coefficient of
+that relative product contains an endpoint difference, of size at
+most $C/R$ times the product of the profile $C^1$ norms in cell
+coordinates. A term with just one difference is a current tested by
+a product of centered differences and endpoint values, estimated by
+the moment bound using cell $C^2$ norms. Terms with two or more
+differences use bounded orbital derivatives. Differentiating normalized
+integrals gives finite products of such moments, bounded by H\"older.
+This proves the cell form bounds, multilinearly in the test norms,
+through three ring derivatives. The same bounds pass to $C_c$ by
+differentiating $C_c^2=vI-H_c$ since $C_c\ge I$.
+In particular the residual factor $pU/L$ in the derivative of $C_c$
+is preserved on further differentiation, by subtracting the exact
+constant-rotation identity before differentiating.
+
+Here is a quantitative form of the preceding cell argument.
+Use $N(F)=\sup(|F|+L^{-1}|\nabla F|)$ on a fixed enlargement of
+the cell, and $N_2(w)=\sup(|w|+L^{-1}|\nabla w|+L^{-2}|\nabla^2 w|)$.
+For $r\le3$ it gives
+\[
+ |\partial_{w_r}\cdots\partial_{w_1}H_c(F,G)|
+ \le P(B)N(F)N(G)\prod_\nu N_2(w_\nu).
+\]
+To see explicitly the iteration, for any differentiated product $Y$,
+\[
+ \partial_w\mathbb E_c Y=\mathbb E_c \dot Y
+       -\operatorname{Cov}_c(Y,X_R(L^{-1}d_Sw)).
+\]
+The dot rotates all cell spins. With $U=L^{-1}d_Sw$ the dot
+of $X_R(F)$ is $X_R(B_w F)$ plus the unaveraged energy contact
+on $(U,F)$. On an $r'$-linear energy contact with $r'\ge2$,
+the rotated bond is evaluated by inserting the edge twist between
+the two endpoint rotations. Its derivative is bounded by the
+original $r'$ test sizes times $C\sup |w|$, using derivatives
+through $r'+1$. The factor $R^{-r'}$ in that contact pays for
+the $O(R^2)$ edges. Also $N(U)\le C N_2(w)$ and
+$N(B_w F)\le C N(F)N_2(w)$. Thus at each application one obtains
+products of the same three objects (currents, contacts, and their
+expectations), with one additional profile factor. This proves
+the bound from the undifferentiated moment estimate even for
+successive noncommuting rotations, in their original order.
+
+The deterministic difference above costs one oscillation on a cell,
+at most $P(B)pUV(p+q)/L$, also after the indicated derivatives.
+For the linear noise sum use conditional independence, gaining the
+square root of the number of cells. Further noise derivatives either
+rotate or translate. Translation replaces a noise by a vector of
+size $P(B)p_w U_w/L$, so absolute summation costs at most an additional
+$p_w$ compared with square summation, as allowed in \eqref{eq:res1}.
+Only one translation can occur since the term is affine in the noise.
+
+For \eqref{eq:res2} the noise estimate can be summed over $O(K^2)$
+indices directly. For the deterministic part test the linear
+functional on $u=\sum d_i f_i$, $\sum|d_i|^2=1$. By Parseval
+$\|\nabla u\|_2\le C$, $\|\nabla^r u\|_2\le C_r K^{r-1}$ for $r\ge1$.
+The squared local suprema of these derivatives, averaged over cells
+enlarged by a fixed factor, have the same bounds squared by rescaled
+Sobolev embedding with two extra derivatives and $K/L\le1$.
+More precisely, put
+$U_{r,c}=\sup_{c^+}|\nabla^r u|$, enlarging also to contain the
+centered differences. The cell oscillation error is bounded by
+$P(B)V(U_{2,c}+q U_{1,c})/L$ and
+$L^{-2}\sum_c U_{r,c}^2\le C K^{2r-2}$ for $r=1,2$.
+Cauchy--Schwarz gives $P(B)VK/L$ for the functional at each
+ring configuration. The squared norm of the functional is the
+sum of squared entries. For the noise part, conditional centering
+and the coefficient bound give $P(B)V^2/L^2$ per index, hence
+$P(B)V^2 K^2/L^2$ in total. This proves \eqref{eq:res2}.
+\end{proof}
+\subsection{Two derivatives at the higher frequency}
+Fix a real unit field $A\in\mathfrak g^2$. For $i=(a,k)$ put
+$p=|k|$, $\widehat k=k/p$ and define
+\[
+ f_i=a\chi e_k/p,\qquad
+ g_i=\mathrm i[A\widehat k,a]\chi e_{-k}/p^2,\qquad
+ s_i=Z(f_i)Z(g_i)-D_{f_i}Z(g_i),\qquad S_0=\sum_i s_i .
+\]
+Negative frequencies give the conjugate summands. The real variable
+$S_0$ has mean zero. For every smooth test of polynomial growth
+with derivatives of polynomial growth,
+\begin{equation}\label{eq:dual2}
+ \mathbb E s_i F=\mathbb E D_{g_i}D_{f_i}F.
+\end{equation}
+In fact the product rule and then \eqref{eq:score} in direction
+$f_i$ with test $Z(g_i)F$ give
+\begin{align*}
+ \mathbb E s_i F
+ &=\mathbb E D_{f_i}(Z(g_i)F)
+      -\mathbb E (D_{f_i} Z(g_i))F\\
+ &=\mathbb E Z(g_i)D_{f_i}F\\
+ &=\mathbb E D_{g_i}(D_{f_i}F).
+\end{align*}
+The last line uses \eqref{eq:score} in direction $g_i$ with
+test $D_{f_i}F$. Both tests have the growth required there.
+Write $\Lambda=I_\chi c_G T/2$. We claim
+\begin{align}
+ \mathbb E S_0 J(A)&=v\Lambda+O(B^{-2}), \label{eq:covclaim}\\
+ \mathbb E S_0^2&\le 2v^2\Lambda+C(vT^2+v^2). \label{eq:varclaim}
+\end{align}
+Here and below, errors of size $P(B)(M^{-1}+K/L)$, or a fixed
+positive power gain in either ratio times polynomial losses, can
+be made $O(B^{-2})$.
+
+For \eqref{eq:covclaim}, expand the right side of \eqref{eq:dual2}
+by \eqref{eq:deriv}. The sole leading term is
+$v\int d_Sg_i\cdot B_{f_i} A$. The remaining current has a
+zero-frequency carrier with size $O(p^{-3})$, so its expected
+absolute value is at most $P(B)p^{-3}$ by the first input above.
+The errors $R(g_i,B_{f_i} A)$ and $D_{g_i}R(f_i,A)$ cost at most
+$P(B)/(pL)$ each. Their sums are negligible. Replacing centered
+differences by leading symbols in the integral gives
+\[
+ v I_\chi p^{-2}|[A\widehat k,a]|^2
+   +O\big(P(B)p^{-2}(p^{-1}+(p/S)^2)\big).
+\]
+Sum using square symmetry and $\sum_a|[X,a]|^2=c_G|X|^2$.
+
+For \eqref{eq:varclaim}, order each pair so $i=(a,k)$, $j=(b',l)$
+satisfy $p=|k|\ge q=|l|$. Use weight two for strict inequality and
+one for equality. This gives the full sum by symmetry of
+$\mathbb E s_i s_j$. In each pair apply \eqref{eq:dual2} to $s_i$
+only. Use $f=f_i$, $g=g_i$, $u=f_j$, $w=g_j$. The five terms are
+\begin{align}
+ \mathbb E s_i s_j=\mathbb E\big[&
+ (D_f Z(u))(D_g Z(w))+(D_g Z(u))(D_f Z(w))\notag\\
+ &+ Z(w)D_gD_f Z(u)+ Z(u)D_gD_f Z(w)
+       - D_gD_fD_u Z(w)\big]. \label{eq:five}
+\end{align}
+To locate the noncommutativity explicitly, the first variation
+of a score contains $J([d_Su,\bar f])$. In a single integration
+by parts it occurs multiplied by $Z(g)Z(w)$, the cubic current
+term. In \eqref{eq:five} the derivative $D_g$ has already hit
+that product: the two possibilities are
+\[
+ J([d_Su,\bar f])\,D_g Z(w),\qquad
+ Z(w)\, D_g J([d_Su,\bar f]).
+\]
+These are included in the first and third terms. They produce
+respectively a product of brackets and a nested bracket, as well
+as their contact and anchor errors. The same reasoning applies
+to $D_f Z(w)$. Even the derivative of the subtraction in $s_j$
+is retained as the fifth term. There is no identity setting a
+commutator to zero: expanding $D_g D_f$ in the reverse order
+would require an additional vector field. We keep this order
+also in the differentiated errors.
+
+We estimate the last three terms first.
+
+\paragraph{Terms with at least two derivatives on one factor.}
+For any fixed field $F$ of scale at most $q$ and size $V$,
+\[
+ D_gD_f J(F)=v\int d_Sg\cdot B_f F+J(B_g B_f F)
+                 +R(g,B_f F)+D_g R(f,F).
+\]
+The integral is deterministic. The two errors have $L^2$ norm
+at most $P(B)V/(pL)$. Against $Z(w)$ or $Z(u)$ integrate once
+more by \eqref{eq:score}, \emph{before} estimating these errors.
+This supplies respectively the factors $q^{-2}$ and $q^{-1}$ by
+\eqref{eq:res1}, while $V$ is respectively $1$ and $1/q$.
+The resulting sum is bounded by
+\[
+ P(B)L^{-1}\sum_{p\ge q}p^{-1}q^{-2}\le P(B)K/L .
+\]
+Here and throughout, sums in $p,q$ include lattice multiplicities.
+The deterministic integral times a score has mean zero.
+For the current term the phases of $f$ and $g$ cancel, leaving
+a field of frequency opposite that of the outside score.
+After factoring $V/p^3$ its amplitude and the first few derivatives
+of the amplitude are polynomially bounded, with the amplitude
+itself bounded independently of the parameters. Centered differences
+and endpoint averages preserve this assertion, by their exponential
+multipliers and the cutoff derivative bounds. Explicitly the two
+pairings, after taking out $1/(p^3q)$, use the gradient potentials
+$q w$ and $u$ respectively. Each is a constant of bounded norm
+times $\chi e_{\mp l}/q$ and vanishes on the boundary. The other
+fields are $p^3 B_g B_f d_Su$ and $p^3 q B_g B_f d_Sw$.
+To remove their phases, use in direction $\mu$ the two identities
+for a carrier $h$ and scalar amplitude $\xi$,
+\begin{align*}
+ e_{-h} \overline{\xi e_h}^{\,\rm av}
+ &=\cos t\,\xi_{\rm av}+{\rm i}\sin t\,(\xi_+-\xi_-)/2,\\
+ e_{-h}d_S(\xi e_h)
+ &=2{\rm i}S\sin t\,\xi_{\rm av}+S\cos t\,(\xi_+-\xi_-),
+\end{align*}
+where $t=h_\mu/(2S)$ and $\xi_\pm$ are the half-step shifts.
+The superscript denotes endpoint averaging. The two averaged factors
+have carriers $k,-k$, leaving just $\pm l$ in the respective fields.
+The difference is divided by $q$, and
+$|2S\sin(l_\mu/(2S))|\le q$.
+The remaining cutoff products have band $O(m)$, sup norm $O(1)$
+and all fixed derivative norms $P(B)$ since $q\ge M\gg m$.
+Thus \eqref{eq:warduse}
+bounds either expectation by $Cv/(p^3q)$, summing to $O(vT)$.
+
+For the last term of \eqref{eq:five}, first expand $D_u Z(w)$.
+Its deterministic part drops out and \eqref{eq:res1} gives
+\[
+ \|D_gD_f R(u,d_Sw)\|_2\le P(B)/(Lp^2q).
+\]
+In the preceding double derivative
+formula now take $F=B_u d_Sw$ of size $C/q^2$ and carrier zero.
+The integral costs $Cv/(p^2q^2)$, the current $P(B)/(p^3q^2)$
+by its zero carrier, and the errors $P(B)/(pLq^2)$.
+Together these terms sum to $O(vT^2)+O(B^{-2})$.
+For clarity, the bounds just used follow by summing the lower
+index first. On a shell of radius $q$ there are $O(q^2)$
+frequencies when the radii are grouped dyadically. Thus
+\[
+ \sum_{|l|\le p,\ l\in\mathcal A}|l|^{-1}\le Cp,\qquad
+ \sum_{l\in\mathcal A}|l|^{-2}=T,
+ \qquad \sum_{k\in\mathcal A}|k|^{-3}\le C/M .
+\]
+In particular $\sum_{p\ge q}1/(p^2q)\le CK$ and
+$\sum_{p\ge q}1/(p^3q)\le CT$.
+The order $p\ge q$ is essential for these estimates.
+
+\paragraph{Terms with two first derivatives.}
+In each of the two products in \eqref{eq:five}, attach the
+normalizing factor $p$ to a derivative by $g$, and $q$ to a test
+$Z(w)$. Thus there is an outside weight $1/(pq)$.
+Each normalized entry is a sum of a deterministic contact, a
+bracket current, and an error. The contacts are $v$ times inner
+products of the fields $d_S f_i$, $p d_Sg_i$ and their $j$
+counterparts. For fixed $j$ each contact column has square sum
+at most $Cv^2$ by Parseval. Indeed the gradients of the plane
+waves divided by their frequencies are bounded Fourier multipliers
+followed by multiplication by $\chi$, up to an operator of norm
+$O(P(B)/M)$ from derivatives of the cutoff. Equivalently, use the
+exact centered product rule and the bounded sinc multiplier.
+The column of errors has expected square sum at most $P(B)(K/L)^2$
+by \eqref{eq:res2}.
+
+A normalized bracket entry has the form $p^{-1} J(F_{ij})$, with
+carrier $n=\pm k\pm l$. Its amplitude is a bounded vector times
+$\chi^2$, plus cutoff errors. We record the summed estimate
+\begin{equation}\label{eq:bracketpair}
+ \sum_{p\ge q}\frac{\mathbb E|J(F_{ij})|^2}{p^3q}\le C v^2 .
+\end{equation}
+For each $n$ the sum of weights with that carrier is bounded by
+$C(M+|n|)^{-2}$. In a dyadic shell $p\asymp r$ the index $l$
+determines $k$ and $\sum_{q\le 2r}q^{-1}\le Cr$.
+Sum $Cr^{-2}$ for $r\gtrsim\max(M,|n|)$. For the leading amplitude
+factor out $\chi$ and use \eqref{eq:transW} with the remaining
+multiplier $\chi$. Its Fourier $\ell^1$ norm is bounded by an
+absolute constant since $\cos^{2m}$ has nonnegative Fourier
+coefficients summing to one. Shifts by $O(m)$ preserve the weight
+up to a fixed constant. More explicitly, bound the squared norm
+of the sum by the sum of squared norms weighted by absolute
+coefficients, times their sum.
+
+To check the cutoff errors in this argument, expand the shifted
+cutoffs at the midpoint. In a centered gradient the zeroth term
+has a bounded sinc multiplier and the first derivative term has
+a factor $1/q$ or smaller. In an endpoint average the corresponding
+factor is at most $1/S$. Expand each cutoff through its first
+derivative. All four products are divisible by $\chi=\psi^2$ since
+$\partial_\mu\chi=2\psi\,\partial_\mu\psi$.
+After this factorization the derivative terms have a common
+Fourier majorant of total $P(B)/M$ supported on shifts $O(m)$.
+Terms using a second-order remainder from at least one factor, without division,
+are bounded by $P(B)/S^2$ in amplitude with a common Fourier
+majorant of that order. For a gradient, the even remainder is
+multiplied by $S\sin(l_\mu/(2S))/q=O(1)$ and the odd remainder
+starts at order three before multiplication by $S/q$.
+The crude bound $\|J(F)\|_2\le P(B)L$ for unit modes of band
+$O(K)$ follows by summing cell means. It suffices for these last
+errors since $L/S^2\le 1/L$ and the total weight is $O(1+T)$.
+This proves \eqref{eq:bracketpair} without dividing by a vanishing cutoff.
+
+With weight $1/(pq)$, the expected squared error sums are at most
+$P(B)(K/L)^2$ by $1/(pq)\le 1/q^2$ and the column bound.
+The corresponding contact sums are at most $Cv^2T$.
+Thus Cauchy--Schwarz removes all products containing errors,
+and bounds bracket times bracket by $Cv^2$.
+In a contact times bracket term the contact vanishes unless
+$|\pm k\pm l|\le C m$, by Fourier support. The other factor has
+the opposite carrier and its mean is bounded by $P(B)/p$
+by the current moment estimate. For each $k$ there are $O(m^2)$
+such $l$, with $q\asymp p$. The total is $O(P(B)/M)$.
+
+\paragraph{The two contact products.}
+Here the summands are symmetric in $i,j$ so we restore the unrestricted
+sum. In the complexified $L^2$ space set
+$U_i=d_S f_i$, $V_i=d_S g_i$. Parseval and $|\chi|\le1$ give
+\[
+ \left\|\sum_i z_i U_i\right\|_2\le(1+P(B)/M)\|z\|_2,\qquad
+ \sum_i\|V_i\|_2^2=\Lambda+O(P(B)(M^{-1}+(K/S)^2)).
+\]
+The first inequality uses orthonormality of the colours, the second
+the same angular sum as \eqref{eq:covclaim}. The tensor
+$D=\sum_i U_i\otimes V_i$ is real by conjugate pairing.
+The two contractions divided by $v^2$ are $\|D\|^2$ and its inner
+product with its transpose. Indeed the two sums, before any
+estimate, are
+\[
+ \sum_{i,j}(U_i\cdot U_j)(V_i\cdot V_j),\qquad
+ \sum_{i,j}(V_i\cdot U_j)(U_i\cdot V_j),
+\]
+where dots include spatial integration. The second is at most
+the first by Cauchy--Schwarz since transposition is an isometry.
+Apply the synthesis bound in the first tensor coordinate to get
+$\|D\|^2\le(1+P(B)/M)^2\sum_i\|V_i\|_2^2$.
+Their combined contribution is therefore at most
+$2v^2\Lambda+O(B^{-2})$.
+This proves \eqref{eq:varclaim}.
+
+\subsection{Completion of the screening estimate}
+By Cauchy--Schwarz, \eqref{eq:covclaim} and \eqref{eq:varclaim},
+\[
+ \operatorname{Var}J(A)\ge
+ \frac{(v\Lambda-O(B^{-2}))^2}{2v^2\Lambda+C(vT^2+v^2)}
+ \ge \frac{c_G}{8\pi}\log L-C_b\log B-C(\log L)^2/v .
+\]
+Only the long steps are changed. In the notation of
+\cite[Section 6.9]{Liu}, while $h\ge A_0\log B$ take
+$L=\lceil\exp\sqrt{h\log B}\rceil$ and $v=h+1$.
+Choose $A_0$ large enough for $L\ge B^{10b}$ and for the loss
+in \eqref{eq:totalvar} to be at least
+$(c_G/(16\pi))\sqrt{h\log B}$. A step of logarithmic length
+$\log L$ deducts at least $(c_G/(8\pi))\log L-C_b\log B$
+from the upper bound. Starting at $h=\beta$ with $B$ as above,
+there are $O(\sqrt{B/\log B})$ such
+steps by summing decreases of $\sqrt h$. Their total log length
+is at most $(8\pi/c_G)\beta+O(\sqrt{B\log B})$.
+For the size induction use exactly $C_*=8\pi/\gamma_G+2$ from
+\cite[(6.2)]{Liu}, where $\gamma_G$ is the single-axis constant
+of (2.4) there. It is at most $c_G$ by completing a unit axis
+to an orthonormal basis and summing the nonnegative bracket
+squares. Each completed prefix of long steps costs at most
+$(8\pi/c_G)\beta+O_b(\sqrt{B\log B})$ by the same telescoping.
+Indeed $\sqrt h$ decreases by at least a fixed multiple of
+$\sqrt{\log B}$ at each step staying positive, since the sum
+of the two square roots is at most $2\sqrt h$.
+The proposed next increment is at most $\sqrt{B\log B}+1$,
+and the total scheduled short-step cost is $O((\log B)^2)$
+as checked below. For $B_0$ sufficiently large these errors
+together with $\log 3$ are smaller than $2B$. Thus (6.2)
+holds before each application, starting with $R=1$.
+
+The short-step conclusion of \cite[Proposition 6.6]{Liu} reduces
+the remaining upper bound by a fixed multiple of $\min(h,1)$
+per step. The range between $A_0\log B$ and one takes
+$O(\log B)$ steps and the remaining geometric decrease takes
+$O_{D_0}(\log B)$ steps. At $L=\lceil B^{11b}\rceil$ this
+costs $O((\log B)^2)$ in log length to reach $B^{-D_0}$
+for any prescribed fixed $D_0$. A final overshoot can be replaced by
+the desired positive upper bound. The coarse orientation argument of
+\cite[Section 7]{Liu} uses only this common pinned-cell estimate,
+the current moments and a polynomial enlargement of the cell.
+Specifically the uniform profile displacement bound there makes
+the probability that any specified $r$ coarse sites all fail
+the local test at most $\zeta(B)^{r/C}$, $\zeta(B)\to0$.
+The Haar component of the good-site conditional laws then gives
+exponential decay in coarse distance by disagreement percolation.
+All hypotheses hold for the fixed smooth interaction and for
+either side of the action. Converting the coarse distance to
+microscopic units proves Proposition~\ref{prop:screen}.
+\section{Block integration on the group}\label{sec:block-closure}
+
+We use the scalar estimates and the factor expansion of
+\cite[Sections 4--5 and Appendices A--D]{O4}. The exact-step theorem
+there is stated for a sphere. We verify the changes required by the group
+target below. We need only one trajectory. The maps filling curves
+on a sphere in Sections 3 and 8 of that paper play no role here.
+The present calculation uses a single small chart per protected
+site. It does not require a global choice of logarithm.
+
+Identify $G$ with its image under $\rho$ in the real Euclidean space of
+matrices with inner product $\langle U,V\rangle=\operatorname{Re}
+\operatorname{Tr}(U^*V)$. Write $\mathfrak g=T_I G$, $d=\dim G$ and
+$\Pi$ for orthogonal projection onto $\mathfrak g$. All chords use this
+ambient norm. Left and right multiplication by group elements are
+isometries. Up to a constant the edge energy is $\beta|q_y-q_x|^2/2$.
+
+\paragraph{Observation.}
+Use the scalar block average $Q$, dyadic side $L$ and precision $a=1$ of
+\cite[Section 4]{O4}. In block $Y$ let $m_Y=\sum_{x\in Y}b_xq_x$,
+with $b_x\ge0$, $\sum b_x=1$, $\max b_x\le C/L^2$. Fix $\delta>0$ so
+that nearest-point projection $\mathcal P$ onto $G$ is analytic on the tube of
+radius $2\delta$. The normal bundle map is locally analytically invertible
+along the zero section and compactness gives a common tube. If
+$\operatorname{dist}(m_Y,G)<\delta$, use $\widehat m_Y=\mathcal P(m_Y)$.
+Otherwise use $q_x$ with probability $b_x$, independently for each block.
+Given the inputs and tags, draw independent outputs with density
+\[
+ \frac{\exp(-ba|V_Y-\widehat m_Y|^2/2)}{z(ba)},\qquad
+ z(u)=\int_G\exp(-u|V-I|^2/2)\,dV
+\]
+against Haar probability, where $b$ is the current inverse coupling.
+Both choices commute with left and right multiplication, and Haar
+invariance gives the normalization. Each kernel reads only its own block.
+
+\paragraph{Retained variables.}
+Let $j$ count remaining steps and $h$ completed steps. Write
+\[
+ \gamma=\frac{c_G\log L}{8\pi},\quad H_j=H+\gamma j,\quad
+ \mathcal M_j=\lceil(\log H_j)^2\rceil,\quad p_j=(\log H_j)^P,\quad
+ t_j=H_j^{-1/2}p_j .
+\]
+Use tori of side $mL^j$, with $m$ dyadic and $m\ge C_{\rm adm}\mathcal M_0$.
+Adopt the density class, supports, lifted paths and norms of
+\cite[(5.3)--(5.10)]{O4} with the following substitutions.
+The scalar operators $K_h,A_h=(\sqrt{c_0}\,\mathrm{Id},\ell_h)^t$ act
+componentwise on matrix fields, or on the $d$ tangent coordinates when
+specified. For $r_e=|q_y-q_x|$ the retained kinetic energy is
+\[
+ E_{h,t}(q)=\sum_e S_t(r_e)+\tfrac12\sum_e m_e(q)|(\ell_h\,{\rm d}q)_e|^2,
+ \qquad
+ S_t(r)=\begin{cases}c_0r^2/2&r\le t,\\d_0tr&r>t,\end{cases}
+\]
+where $0<d_0<c_0/16$, $\mathrm d$ is the lattice difference, and $m_e$
+requires $r_f\le t\exp(\operatorname{dist}(e,f)/R_*)$ for every bond $f$.
+Use the finite chord diameter in the radius bound for this mask.
+
+Take the relative chart and compensating quadratic
+\[
+ y_o(x)=\Pi(q_xq_o^{-1}-I),\qquad
+ S_o(q)=\tfrac14\sum_{|e|=1}|y_o(o+e)|^2 .
+\]
+The chart is locally analytic with identity differential, and its formula
+is globally defined even for long masked paths. Under $q_x\mapsto u q_x v^{-1}$
+the relative matrix is conjugated by $u$. This is an orthogonal map
+preserving $\mathfrak g$, so $\Pi$ intertwines it with $\operatorname{Ad}(u)$.
+Use a basis of all
+$\operatorname{Ad}(G)$-invariant tensors on $\mathfrak g$ in each
+degree from two to six. Retain the seven lists
+\[
+ bP_4,\quad I_2,\quad bP_5,\quad I_3,\quad bP_6,\quad I_4,\quad b^{-1}J_2 .
+\]
+A subscript denotes field degree. Their coefficients without the
+displayed powers of $b$ have fixed bounds in the path norm (5.5) of
+\cite{O4}. Quadratic packets are averaged over the square group and
+compensated using $S_o$ as in Appendix B there. Write the density up to
+a volume scalar as
+\begin{equation}\label{eq:block-density}
+       \exp(-bE_{h,t_j}-R)\,\Xi .
+\end{equation}
+Here $R$ is the sum of the seven lists and the regular errors on their
+good-edge masks. The errors have eight normalized derivatives as in
+(5.7)--(5.8) of \cite{O4}, with cap $H_j^{-2.05}$.
+The factor $\Xi$ sums over disjoint complete supports with inventories
+partitioning exactly the set of bonds with $r_e>t_j$.
+Every inventory is nonempty. The absolute site-hit norm (5.9) of
+\cite{O4} has cap $\exp(-p_j^{1/4})$. Thus $\Xi=1$ if no bond is bad.
+
+\begin{proposition}\label{prop:block-closure}
+For fixed $G,\rho$, one can choose $L$, then $P$ and a lower threshold on
+$H$, so that one normalized observation and integration at any
+$b\in[H_j/2,2H_j]$, $j\ge1$, renews the class at $j-1,h+1$. Its coupling is
+\[
+ b'=b+\alpha_h+\kappa_h/b+\Delta,\qquad
+ |\alpha_h|+|\kappa_h|\le C_L,\qquad |\Delta|\le C_L H_j^{-1.05}.
+\]
+The next step requires $b'$ in its corresponding band.
+The canonical lists and coefficients $\alpha_h,\kappa_h$ evolve by
+the bulk Gaussian prescription of \cite[(5.31)--(5.32)]{O4} with
+the group observation, tangent coordinates and Haar Jacobian above.
+They are independent of the period, $b$, regular errors and cover.
+The error $\Delta$ is extracted in bulk as well, so for the same
+initial data, scales and history the full coupling sequence is common
+to all admitted periods. Initially the lists and regular errors vanish.
+The bulk coefficients
+along this orbit converge exponentially in $h$.
+\end{proposition}
+
+\begin{proof}
+Constants may depend on the fixed group and representation. Subscripts
+$L$ allow dependence on the chosen block side. In one step abbreviate
+$t=t_j$, $t'=t_{j-1}$, $M=\mathcal M_j$, $T=H_j^{-.49}$ and $g=b^{-1/2}$.
+
+\paragraph{The positive identity and the projection error.}
+The operators $P_h,C_h,M_h,N_h$ of \cite[Lemmas 4.1--4.2]{O4} are scalar
+in the spin coordinate. All identities and exponential estimates of
+Section 4 and Appendix A there tensor with the identity on any fixed
+Euclidean space. The first and second fine differences of $P_h$ have
+weighted row bounds $C/L,C/L^2$, and the fine output of $M_h$ has row
+bound $C/L$, uniformly in $L,h$. The observation row in (4.8) there is
+$\sqrt a(V-Qq)$. Replacing this by $\sqrt a(V-\widehat m)$ gives exactly
+the additional term $M_h^*(0,\sqrt a(m-\widehat m))$.
+The square completion (5.15) holds in the ambient matrix space,
+with the same numerical truncation errors and with
+\begin{equation}\label{eq:block-mean-cost}
+ |m_Y-\widehat m_Y|\le \frac C L \sum_{e\subset Y}r_e,\qquad
+ |m_Y-\widehat m_Y|\le C_L T^2\quad\text{if all }r_e\le T\text{ in }Y .
+\end{equation}
+For the first inequality bound $\operatorname{dist}(m_Y,G)$ by
+$\sum_{x,z} b_x b_z|q_x-q_z|$. Join each ordered pair by a horizontal
+then a vertical path. Each edge lies on at most $C L^3$ paths. Outside
+the tube, $\operatorname{dist}(m_Y,G)\ge\delta$ pays for the bounded
+diameter of any tagged choice. For the second inequality all inputs
+are within $2LT$ of one of them. In a graph over the tangent plane
+there, the normal component has zero constant and linear terms.
+Comparing the mean with the graph evaluated at the mean tangent coordinate
+gives the bound, and the smooth projection is used.
+
+\paragraph{Charts and the large-gradient reserve.}
+Choose $r_0>0$ so that $\exp$ is a diffeomorphism on a neighborhood
+of the closed algebra ball of radius $r_0$. For $q$ close to $V$ the
+corresponding logarithm satisfies $|\log(qV^{-1})|\le C|q-V|$.
+The default internal edges and observation of \cite[Appendix C]{O4}
+imply $|q_x-m_Y|\le Lt$, $|q_x-\widehat m_Y|\le2Lt$ and
+$|q_x-V_Y|\le(2L+2W)t$. These bounds persist on derivative supports.
+Replace the radii $\pi/4,\pi/3,\pi/2,3\pi/4$ there by the same fractions
+of $r_0$, using smooth squared-norm cutoffs in the group chart for
+frozen angles. Keep the additional small alignment profiles on
+protected reads, including those at the outer edge of a core. For a
+remote observation default multiply the formula using $\mathcal P(m_Y)$
+by a smooth tube cutoff equal to one at distances at most $\delta/2$
+and zero from $3\delta/4$, extended by zero. This agrees with the
+default on the full remote sector. Where the exact choice may be
+discontinuous it stays a function of the physical inputs and fixed tags.
+
+Use $\xi_x=\log(q_x V_{[x]}^{-1})$ for exterior spins, with $[x]$
+the block of $x$. For a selected row rotate on the right by the inverse
+of its reference spin and take $\Pi$ in place of the imaginary part
+in $F_i^0$ before Lemma 5.2 of \cite{O4}. The first variation of
+$\mathcal P$ on the diagonal is identity on tangent inputs. The rotated row
+has zero constant term and tangent linear part. The actual row thus
+differs from the tangent affine row by $C_L M^D t^2$ on each selected
+support, with $D$ fixed. Subtracting its affine square costs
+$C_L M^D t^3$. The affine operator on exterior angles is the restriction
+of $(A_s\mathrm d,-\sqrt a Q)$ on each tangent coordinate, where the
+subscript $s$ denotes the numerical truncation in \cite[Section 5.2]{O4}.
+
+An input seed with $t/4\le r_e\le t$ pays $ct^2$ by the $C/L$ row
+bound, and one with $r_e>t$ pays $ct r_e$. A noise seed pays $ct^2$ for
+large $W$, and an output seed pays at least $(c_0/2-d_0)t'r_e'$.
+The negative contributions of failed masks cost at most
+$(Ct/L)\sum_{r_f>t}r_f$ by the witness count
+$C(1+\log(r_f/t))^2$ and the column bound of $\ell_s$.
+For a block with a chord larger than $T$, the first estimate in
+\eqref{eq:block-mean-cost} costs another such fraction on chords above
+$t$ and $C_Lt^2$ on the rest. The latter is absorbed by its $tT$ reserve.
+On the other blocks use the second estimate. The row assignment of
+\cite[Appendix C.3]{O4} now leaves for a component of $s_c$ seeds at least
+\[
+ ct^2s_c-C_L M^D s_c(t^3+tT^2+t e^{-c_L M})\ge c' t^2s_c .
+\]
+One first increases $L$ to absorb the two $1/L$ costs and then $H$.
+These estimates hold on the smooth no-output-flag extension through
+$4t'$ and on the protected derivative supports. They give precisely
+the reserve required in \cite[Lemma 5.2]{O4}.
+
+\paragraph{Gaussian integration and exceptional terms.}
+The exterior precision is the principal restriction of
+$\mathrm d^* A_s^* A_s\mathrm d+aQ^*Q$, tensored with $I_d$.
+Consequently (5.18)--(5.21) of \cite{O4} hold with $d$ copies, including
+the determinant. To spell this out, let $A$ be the scalar exterior
+precision and $A_\Omega$ any further restriction to a window.
+Extending by zero and applying the block inequality
+$\|u\|^2\le CL^2(\|\mathrm du\|^2+\|Qu\|^2)$ gives
+$c_L I\le A_\Omega\le C_L I$. The weighted row and column estimates
+for the scalar kernels imply that conjugation by
+$\exp(\epsilon\,{\rm dist}(x,\cdot))$ changes $A_\Omega$ by
+at most $C_L\epsilon$ in operator norm, uniformly in the holes.
+Choose this below $c_L/2$. Thus the kernel of
+$(A_\Omega+u I)^{-1}$, $u\ge0$, is bounded by
+$C_L e^{-\epsilon\,{\rm dist}(x,y)}/(1+u)$.
+Here distances are in block units and the volume of each ball is
+at most $C_L$ times the square of one plus its radius.
+Put the window column at $x$ equal to zero outside its window
+and call the resulting matrix $\Pi_u$. The error
+$(A+uI)\Pi_u-I$ vanishes inside that column's window. Outside,
+the contributing paths have length at least a fixed fraction of $M$.
+The preceding bounds, with part of the exponential reserved for
+summation, give weighted row and column error
+$C_L e^{-c_LM}/(1+u)$. Tensoring with $I_d$ changes none of these
+operator estimates. For the symmetrized window covariance $C_s$
+at $u=0$ the difference from $A^{-1}$ is $O_L(e^{-c_LM})$,
+so every principal marginal stays uniformly positive at fixed $L$.
+Putting $E=A C_s-I$, the inverse correction is
+$\sum_{r\ge1}(-E)^r A$ and the log determinant correction to
+$-\log\det A$ is $\sum_{r\ge1}(-1)^{r+1}\operatorname{Tr}(E^r)/r$.
+In the integral for $\log A$ every window correction has at
+least two factors $(1+u)^{-1}$. Each residual hop therefore keeps
+an exponentially small weight in $M$. The scalar Gaussian integral
+over $n$ sites gives $(2\pi g^2)^{n/2}(\det C_s)^{1/2}$ in each
+coordinate, with the inverse and linear corrections inside the
+expectation as in (5.19). In the normalization of Appendix C.3 the scalar
+logarithmic determinant multiplier is $-d/2$ and the per-site factor is
+$(2\pi g^2)^{d/2}J_{\exp}(0)$, where $J_{\exp}$ is the Haar density in
+exponential coordinates. Inversion preserves Haar, so $J_{\exp}$ is even
+and its ratio to its value at zero is $1+O(|\xi|^2)$.
+
+To check the stationary prediction away from the cores first restore
+the full empty-pattern kernels. Write $X_h=A_h\mathrm d$.
+For a coarse tangent field $v$ and a fine tangent field $u$, the first
+variation of the residual is
+\[
+ (X_h u,\sqrt a(v-Qu))-M_hX_{h+1}v
+   =(X_h(u-P_hv),-\sqrt a Q(u-P_hv))
+\]
+by (4.9) of \cite{O4}. The squared norm on the right is strictly
+positive unless $u=P_hv$, by block Poincar\'e. Thus the first tangent
+of the predicted spin is $P_hv$ and the residual has zero first jet.
+Taylor expansion in an $O_L(Mt)$ chart, with the
+exponential truncation error, gives the three bounds (5.22) there.
+In particular a remote noise failure requires a fluctuation
+$|Z_x|\ge c_Lp_j$ on its stencil. Otherwise all inputs are in the inner
+tube regime, with the projection error quadratic and the predicted
+noise displacement below $Wt$. This holds also for a derivative of the
+tube cutoff.
+
+Here are the checks for applying the joint estimates of
+\cite[Lemma 5.3 and Appendices C--D]{O4}. For an ordinary affine-square
+difference, one factor is $O_L(M^D t^2)$ and the other $O_L(M^D t)$.
+For the projection error use the same two orders from the normal graph
+and the output gradient. Multiplication by $b$ gives order $g$ up to
+fixed powers of $M,p_j$. Stationary squares and the Haar correction have
+order $g^2$. Each normalized angular derivative restores a factor of
+order $t$ up to the prescribed distance weights. A masked relative
+coordinate is bounded by the sum of chord lengths on its path, since
+$\Pi$ is a contraction. Thus (5.24) holds also on long paths.
+Kinetic tails and determinant or inverse chains retain the same
+exponential bounds. Splitting a Gaussian endpoint into $d$ scalar
+coordinates changes only fixed constants in (D.1)--(D.2) there.
+The disjoint-stencil selection giving (5.27) uses the preceding failure
+test and the bounded covariance, also in these coordinates.
+
+For all protected physical spins in a product use the single marginal
+on their combined read set, as in (5.28) of \cite{O4}. In
+$q_x=\exp(\mu_x+gZ_x)V_{[x]}$, solve
+$\partial_v q_x+D_{Z_x}q_x\,W_x=0$ simultaneously at the protected
+sites. The inverse on the tangent space costs $C/g$ on the compact
+protector, and its fixed-order derivatives cost at most fixed powers of
+$g^{-1}$. The resulting Gaussian integration by parts keeps every hard
+physical argument fixed, including the entire branch selection for a
+tagged mean. A selected hard letter keeps its own protector. Its
+derivative losses are paid by the core or the exceptional tail as in
+Appendix D.1 there. The joint product estimate now applies to the eight
+factor classes with the same powers of $g$. The read sets and their
+factorization in Appendix C.5 are unchanged. In particular the
+projection and tag read no additional blocks.
+
+We detail the two summability tests because products can have
+overlapping Gaussian read sets. For an inverse or determinant path
+$\alpha$ with $r\ge1$ residual hops write $e_\alpha$ for the
+coefficient envelope of its exponent after bounding linear and
+quadratic variables by $1+\sum_{x\in I_\alpha}|Z_x|^2$ in scalar
+coordinates. At a prescribed support hit the number of paths is
+at most $(C_L M^D)^{r+1}(1+r)^D$ by the window range, including
+coordinate choices. For any fixed support exponent $B'$ their
+weighted sum with exponent $8B'$ is bounded by
+$\exp(-c_LMr+O_L((1+r)\log M)+C B'r)$ by the preceding
+resolvent estimates. H\"older therefore bounds the sum with
+exponent $B'$ of $e_\alpha^{1/8}$ by
+$\exp(-c_LMr/8+O_L((1+r)\log M)+CB'r)$, with changed constants.
+It tends to zero after summing in $r$. This also bounds the sum
+of square roots. Since $|I_\alpha|\le C_L(1+r)M^D$,
+$(2+4c_*|I_\alpha|)\sqrt{e_\alpha}\le
+\log(1/e_\alpha)/4$ for large $M$, where $c_*$ bounds the
+covariance. These are the two hypotheses (D.1)--(D.2).
+Lemma D.1 there is a statement about a finite Gaussian vector
+of arbitrary dimension and its factors.
+The other hypotheses are supplied by the bounded regular
+letters, the joint failure test and the fixed-order Gaussian
+score. The latter uses the covariance lower bound on the joint
+marginal, giving polynomial losses in its read count and $1/g$
+for the fixed number of differentiations, absorbed by the
+exceptional reserves as in Corollary D.2 there. No independence
+of factors within a component is needed.
+
+For clarity, the small parameter in the connected sums of
+\cite[(5.29)--(5.30)]{O4} can be taken to be the weighted
+support-hit sum of the primitive majorants, reserving two
+additional units of exponent on the load. The regular letters
+cost $C_L g$ times fixed powers of $M,p_j$ or smaller. Old
+regular errors use their site norm with the projected load
+bounded by $D_*(1+s/L)$, where $s$ is the old load. The price
+of enlarging to a support hit instead of its anchor is polynomial
+in $M,s$, absorbed by the unused exponent when $L$ is large.
+Each compulsory component with $s_c$ seeds has at most
+$(C_L M^D)^{C s_c}$ choices per hit, against a reserve
+$e^{-c_Lp_j^2 s_c}$ up to the fixed derivative losses.
+The Gaussian failure test costs $\exp(-c_L p_j^2/M^D)$ per
+failure before the fixed fractional losses in the product bound.
+These bounds and the path sum make the total $\eta$ satisfy
+$C_L M^2\eta<1/4$ after choosing $P$ and then $H$.
+For a parent of load $s$ the sum over children meeting it,
+including a descendant bound $e^{s_{\rm child}}$ per child,
+is at most $C_L M^2s\eta$. Exponentiating for unordered children
+closes the bound $e^s$ by induction. The hard-core logarithm
+uses the same bound since its absolute connected coefficients
+are bounded by the tree count.
+
+The support margins of \cite[Appendix C.5]{O4} put all local
+status and window reads inside the recorded sets. Separated
+sets have zero cross covariance by the window cutoff and use
+disjoint frozen spins and tags. Their integrals thus factor.
+Taking the logarithm of the components with empty outgoing
+inventory, then removing exactly the terms meeting a prescribed
+seeded family, reconstructs the weight for that family. Expanding
+each removal as one plus its exponential correction joins that
+correction to a seeded component. The resulting cover still
+partitions the bad outgoing edges. This proves exact reassembly
+before coefficient extraction.
+
+\paragraph{Canonical coefficients.}
+The possible cubic of the projection term requires attention. In the
+empty-pattern formula replace $m-m/|m|$ in the vertex $U$ of
+\cite[Section 5.5]{O4} by $m-\mathcal P(m)$. After common right translation
+to the identity the difference has zero constant and linear jets.
+Its degree-two jet is normal to $\mathfrak g$, since the difference is
+normal at $\mathcal P(m)$ and one can differentiate that orthogonality twice.
+All scalar kernels preserve the normal space. The first jet of the
+output stack paired with it is tangent, so this cubic is zero.
+The stationary square begins in degree four. The cubic of the actual
+minus affine squared row contains a fluctuation, since at zero
+fluctuation both first tangents vanish by (4.9) of \cite{O4}.
+With one or three fluctuation fields its expectation is zero by
+Gaussian symmetry. With two it would leave a linear form on the
+output tangent coordinates. Common conjugation preserves the
+Gaussian covariance, so this form vanishes by the absence of fixed
+vectors. The cubic therefore makes no order-one contribution
+after Gaussian expectation. Its paired contractions at later
+orders are included.
+
+There is a separate parity issue when inserting the new kinetic
+coefficient. At a fixed identity anchor, $y(q^*)=-y(q)$ exactly, since
+$\mathfrak g$ consists of skew-Hermitian matrices. Adjunction is a
+real linear isometry. Consequently every ambient dot product of two
+spins has even total degree in the local $y$ chart, and so does every
+analytic kinetic row. We impose no such restriction on the other lists.
+
+The fixed vectors of conjugation form the center of the Lie algebra,
+which vanishes. Every invariant real bilinear form on $\mathfrak g$
+is a scalar multiple of the metric, by complexification and simplicity
+of the complexified compact simple algebra. Along an affine field
+$x\mapsto A(x-o)$ the quadratic form is thus a spatial tensor on the
+two columns of $A$. Reflections remove its mixed entry, and a quarter
+turn equates its diagonal entries. The unit-affine Hessian of $S_o$ is
+one. One compensation therefore suffices. All higher invariant tensors
+are retained, including any additional symmetric cubic tensors.
+
+More explicitly, use the vertices of (5.31) of \cite{O4} in this chart
+and take the connected Gaussian contractions through total order four,
+counting each field and each $gZ$ as order one. A connected diagram of
+$v$ vertices needs at least $v-1$ pairs. Each pair supplies $g^2$ and
+each vertex has at most $g^{-2}$. Thus the remaining prefactor is
+$g^{-2a'}$ for an integer $a'\le1$. The surviving nonscalar degrees at
+orders two, three and four are respectively $(4,2)$, $(5,3)$ and
+$(6,4,2)$. This gives exactly the seven slots above. Take $\alpha_h$
+and $\kappa_h$ to be the affine Hessians of the quadratic terms at
+orders two and four respectively. The extraction in (5.32) there uses
+the evenness just proved, including the subtraction of $\alpha_h P'_4$
+when writing $P'_4$ with the new coupling.
+
+The same-slot action is the singleton linear substitution by
+$P_h(x,z)-P_h(o,z)$ in each field. Other contractions at that order
+move to a later slot. By \cite[Appendix B, Lemma B.1]{O4}, the
+coefficient norm contracts by $C L^{2-n}$ at degree $n\ge3$, and by
+$C/L$ on compensated quadratics. Indeed the substitution acts only on
+position indices, and the product of the two affine parts cancels
+on each compensated packet before summing over the $L^2$ possible
+old anchors. These estimates use one fixed tensor basis and constants
+independent of $L$. All lower triangular responses are bounded at
+fixed $L$ by the exponential free-kernel bounds. Thus the caps are
+chosen successively. Exponential convergence follows by triangular
+contraction and the $O(L^{-h})$ free-history differences.
+
+\paragraph{Remainder and periods.}
+For the isolated old error the anchor-relative logarithm of the
+prediction has a linear term given by the same row difference and
+an affine approximation using its first fine difference. In the
+direction norm (5.7) of \cite{O4} their bounds are $C/L+o(1)$ for
+the logarithm and $C/L^2+o(1)$ for its difference from the affine
+approximation, including the first two normalized output derivatives.
+This follows as in (5.37) there. The differentials of $\mathcal P$ on
+tangent inputs and of the relative chart give the same linear terms, while
+the nonlinear terms have an extra $t$ times fixed powers of $M$.
+For distant sites the bounded row and the eighth-power direction
+weight give the $O(L^{-8})$ bound used there. The old Hessian vanishes
+on pairs of affine fields. Thus the bilinear term costs
+$C/L^3+o(1)$ per old anchor. Removing the fluctuation for these low
+derivatives costs $C_L M^D p_j^{-2}$ by the even Gaussian guard.
+For derivatives three through eight the chain rule gives three first
+derivatives or at least one higher derivative, with the fluctuation
+retained. The proof of \cite[Lemma 5.5]{O4} now gives $C/L+o(1)$
+after summing anchors. Its large-load bound uses the unchanged load
+inequality (5.4).
+
+The ordinary Taylor estimate through order four in
+\cite[Section 5.6]{O4} uses only bounded fixed derivatives on this
+small chart. For total order at least five the inflation $g^{-.96r}$
+of order-$r$ majorants in (5.29) leaves $g^{4.8}$, hence $C_Lg^{4.6}$
+after the logarithmic losses. For the remaining terms the finite
+product and logarithm expansion gives the connected contractions just
+described, with exponentially small kernel truncation errors. Apply
+(5.40)--(5.42) there with our $S_o$. Its normalized derivatives on
+the mask are $O((t')^2)$, so removing a raw Hessian costing
+$C(t')^{-2}$ times the raw error norm preserves the required bound.
+This gives regular norm at most
+\[
+ (C/L+o(1))H_j^{-2.05}+ C_L g^{4.6},
+ \qquad |\Delta|\le C_L H_j^{-1.05}.
+\]
+The lifted-support rule of \cite[Section 5.7]{O4} puts any disagreement
+with bulk scalars or Hessians into a winding error, since its record
+has load at least a constant times the output period divided by
+$\mathcal M_{j-1}$. In particular the raw quadratic remainder is
+compensated by its bulk affine coefficient $\Delta$. A period
+discrepancy in that coefficient stays in the winding list multiplied
+by $S_o$, whose $(t')^2$ restores the derivative loss. There is no
+period-dependent change to the observation coupling.
+The order of choices (5.43) there is unchanged. The
+projection constants in the $1/L$ reserve and the fixed tensor constants
+are chosen before $L$. All new chart losses with $L$ fixed are absorbed
+by increasing $P$ and then $H$. Output-seeded components retain
+$\exp(-p_j^{3/10})$, sufficient for the next covering cap.
+
+Finally at $h=0$ use $\ell_0=\sqrt{1-c_0}\,\mathrm{Id}$.
+The difference of the unmasked chord energy and the retained kinetic
+energy is nonnegative and pays $cb r_e^2\ge c'p_j^2$ in the exponent
+on every bad edge. The connected bad-edge cover with each deleted
+row assigned to a witnessing edge, as in \cite[Section 7.1]{O4},
+gives the initial cover and leaves no other lists. This proves the
+proposition.
+\end{proof}
+
+We will need only a one-sided tail estimate and a lower bound on
+a single small product set for one terminal law. In particular
+we never compare two densities from different depths or try to
+deduce a small finite-box partition-function defect. The relative
+density and filling theorems of \cite[Sections 8--9]{O4} concern
+that different comparison. Below, alignment follows by dividing
+an entropy inequality by the number of terminal sites.
+
+\begin{corollary}\label{cor:terminal-density}
+Suppose the bulk calculation gives
+$\sum_{h<s}\alpha_h=-\gamma s+O_L(1)$ uniformly in $s$.
+For $\beta$ sufficiently large take $H=\sqrt{\beta}$ and
+$N=\lfloor(\beta-H)/\gamma\rfloor$. All $N$ steps are admitted,
+the terminal inverse coupling is $H+O_L(\log\beta)$, and
+\[
+ N\log L=(8\pi/c_G)\beta+o(\beta).
+\]
+Write $t_H=H^{-1/2}(\log H)^P$. On every admitted terminal torus of
+side $m$, the terminal density up to a scalar is a nonnegative weight
+$W_m$ satisfying
+\begin{align*}
+ W_m(V)&\le
+ \exp\left(Cm^2-cH\sum_e\min\{r_e^2,t_Hr_e\}\right),\\
+ W_m(V)&\ge\exp(-Cm^2)\quad\text{if }\max_X |V_X-I|\le H^{-1/2}.
+\end{align*}
+Here $r_e$ denotes the terminal chord, and the constants are uniform
+in $m,\beta$.
+\end{corollary}
+
+\begin{proof}
+Sum the coupling formula up to and including any first candidate exit.
+On admitted input layers $|\kappa_h/b|\le 2C_L/H_j$
+and $|\Delta|\le C_L/H_j^{1.05}$. Their total absolute contribution
+is bounded by $3C_L\sum_{j=1}^N H_j^{-1}=O_L(\log\beta)$,
+since $H_j=H+\gamma j$ with $\gamma>0$.
+Thus the coupling at every reached layer $j$ differs from $H_j$ by
+$O_L(1+\log\beta)=o(H)$, preventing exit. The length formula follows
+from the definition of $N$.
+
+In \eqref{eq:block-density} the masks and the exponential path norm
+bound $|R|$ by $Cm^2$. Indeed each degree-$n$ term with path length
+$u$ and prefactor $b^a$ costs at most $b^a(ut_H)^n$ times its absolute
+coefficient, with $\sup b^a t_H^n$ bounded for every slot.
+Dropping compatibility and inventory constraints after taking absolute
+values bounds $|\Xi|$ by the exponential of the sum of the individual
+supremum norms, at most $\exp(Cm^2)$. Positivity of the integrated
+law and the direct part of $E_{h,t_H}$ give the upper estimate.
+On the displayed product of small balls all chords are below $t_H$,
+so $\Xi=1$. The uniform row sum of $\ell_h$ gives
+$E_{h,t_H}\le C m^2/H$, proving the lower bound.
+\end{proof}
+\section{The coefficient from a pinned torus}\label{sec:drift}
+
+We now establish the drift used in Corollary~\ref{cor:terminal-density}.
+Only the first correction to a finite-dimensional Gaussian integral is
+needed. Write $Z(n)$ for the partition function on an $n$ by $n$ torus,
+with $n\ge4$, counting each positive-direction bond once,
+using chord energy and normalized Haar measure, and let $A(n)$ be the
+coefficient of $\beta^{-1}$ in $\log Z(n)$ at fixed $n$.
+
+\begin{lemma}
+For fixed $G,\rho$, and a standard Gaussian $Z$ in the tangent metric, set
+\[
+ C_\rho=\frac{\mathbb E\operatorname{Tr} Z^4}{12}
+                    -\frac{dc_G}{48}, \qquad
+ r_n=\tfrac12(1-n^{-2}).
+\]
+Then with $r=r_n$,
+\[
+ A(n)= C_\rho n^2 r^2-\frac{d c_G}{8}\,\mathcal G_n(0),
+ \qquad r=\tfrac12(1-n^{-2}),
+\]
+where $\mathcal G_n$ is the mean-zero Green function of the
+positive unnormalized square-lattice Laplacian.
+\end{lemma}
+
+\begin{proof}
+Put $v=n^2$. By global left invariance fix the spin at $0$ to $I$.
+This leaves a unique minimum with positive definite Hessian.
+Use $q_x=\exp(\beta^{-1/2}X_x)$ elsewhere. The Gaussian law of $X$
+has independent tangent components with covariance
+\[
+ C_{xy}=\mathcal G_n(x-y)-\mathcal G_n(x)-\mathcal G_n(y)+\mathcal G_n(0).
+\]
+Indeed one can subtract the value at the origin from a mean-zero
+Gaussian field without changing its gradient energy. For each bond
+$\mathbb E(X_y^a-X_x^a)^2=r$ by the Green equation and square symmetry.
+
+For skew-Hermitian matrices $X,Y$ in the Lie algebra, writing
+$D=Y-X$, one has
+\[
+ |\exp(tX)-\exp(tY)|^2
+ =t^2|D|^2-\frac{t^4}{12}\big(|[X,Y]|^2+\operatorname{Tr}D^4\big)
+ +O(t^6).
+\]
+In fact the logarithm of $\exp(-tX)\exp(tY)$ through order three is
+$tD-t^2[X,Y]/2+t^3[X+Y,[X,Y]]/12$.
+In its squared norm the bracket contribution is $1/4-1/3$ by
+invariance. Expanding the chord adds the trace term and simultaneous
+inversion gives evenness. The Haar factor in exponential coordinates,
+apart from its constant, is
+$1-c_Gt^2 |X|^2/24+O(t^4)$ by the determinant of
+$(1-\exp(-t\,{\rm ad}_X))/(t\,{\rm ad}_X)$ and
+$\operatorname{Tr}{\rm ad}_X^2=-c_G |X|^2$.
+Consequently, for a standard tangent Gaussian $Z$,
+\[
+ A(n)=\frac{v r^2}{12}\mathbb E\operatorname{Tr} Z^4+
+ \frac{d c_G}{24}\left\{\sum_{xy}
+  (C_{xx} C_{yy}-C_{xy}^2)-\sum_x C_{xx}\right\}.
+\]
+The bond sum counts each edge once. Wick contraction gives the
+determinant of the two-site covariance in the bracket term since
+$\sum_{a,b}|[a,b]|^2=d c_G$ in an orthonormal basis.
+In detail, the pairing within each bracket vanishes by antisymmetry.
+The two other pairings give $C_{xx}C_{yy}$ and $-C_{xy}^2$
+times that sum. The trace quartic contains just the bond difference,
+of law $\sqrt r Z$, on each of $2v$ bonds.
+All expansions here are ordinary Laplace expansions at fixed $n$.
+
+Orient bonds positively. Each determinant equals
+$rC_{xx}-(C_{xx}-C_{xy})^2$, and
+$C_{xx}-C_{xy}=r/2+\mathcal G_n(y)-\mathcal G_n(x)$.
+The mixed difference sums to zero and the sum of squared differences
+is $\mathcal G_n(0)$. Since $\sum_x C_{xx}=2v\mathcal G_n(0)$,
+the expression in braces equals $-3\mathcal G_n(0)-vr^2/2$.
+\end{proof}
+
+\begin{proposition}\label{prop:drift}
+The bulk coefficients of Proposition~\ref{prop:block-closure} satisfy
+$\sum_{h<s}\alpha_h=-s\,c_G\log L/(8\pi)+O_L(1)$.
+\end{proposition}
+
+\begin{proof}
+Write $B_s=\sum_{h<s}\alpha_h$. In the doubling combination the
+coefficient multiplying $C_\rho$ is exactly
+\[
+ 4n^2 r_n^2-(2n)^2 r_{2n}^2
+ = n^2\big((1-n^{-2})^2-(1-(2n)^{-2})^2\big)
+ =-\tfrac32+\tfrac{15}{16n^2}.
+\]
+It stays bounded. Since
+$\mathcal G_n(0)=(2\pi)^{-1}\log n+O(1)$ by summing the reciprocal
+Fourier symbol (also \cite[Section 6.2]{O4}), the lemma gives
+\begin{equation}\label{eq:pinned}
+ 4 A(n)-A(2n)=-\frac{3d c_G}{16\pi}\log n+O(1).
+\end{equation}
+We explain the coefficient comparison with the block map, following
+\cite[Section 6.3]{O4}. Fix a sufficiently large dyadic $m$ and
+take $n=m L^s$. At fixed $s$ insert $s$ normalized observations
+with formal input couplings $\beta+B_h$ at successive steps.
+This leaves both partition functions unchanged. Fix a last-layer
+spin by left translation. The aligned saddle is unique since zero
+chord cost forces all microscopic spins equal and each zero
+observation cost then copies the common spin. A sequence with costs
+tending to zero must enter the smooth projection branch at every
+level, so discontinuities outside that branch do not affect the
+expansion. The Gaussian form is positive after pinning, by the same
+argument on tangent fields. Equivalently one can integrate all
+intermediate variables conditional on the last layer and then
+pin the last spin.
+
+In more detail, for fixed $s,n$ the observation normalizers have
+polynomially bounded inverses by integration over a
+$\beta^{-1/2}$ ball. There are finitely many tags. If the infimum
+of the sum of squared bond and observation chords away from any
+chosen neighborhood of the pinned diagonal were zero, compactness
+would give a subsequence with all microscopic spins converging to
+one element. Every first mean would then be in the inner tube.
+Induction forces the same limit at every layer, necessarily the
+pinned identity. Thus the excluded region costs
+$O_s(\beta^{C_s}e^{-\epsilon_s\beta})$ with $\epsilon_s>0$,
+even allowing arbitrary behavior at the tube cutoff.
+The normalized integrals may be expanded on this neighborhood.
+Pinning at the top is exact: the density of the pinned spin is
+constant by equivariance and Haar normalization.
+
+The coefficient of order $\beta^{-1}$ can thus be evaluated by
+successive Gaussian integration. The bulk rule in
+Proposition~\ref{prop:block-closure} is precisely this expansion
+at an aligned configuration. Through this order one retains the
+quartic action, the quadratic density correction and scalar terms.
+For a direct account of the matching, put $t=\beta^{-1/2}$,
+expand spins in $t$ times tangent variables, and complete the
+quadratic square at each layer. If the residual negative-log
+vertices at that step have sum $tV_1+t^2 V_2+O(t^3)$,
+their conditional negative-log contribution through degree two is
+\[
+ t\mathbb E_Z V_1+t^2\left(\mathbb E_Z V_2-
+       \tfrac12\{\mathbb E_Z V_1^2-(\mathbb E_Z V_1)^2\}\right).
+\]
+Here $Z$ is the centered conditional Gaussian of the completed
+square. This is precisely the one- and two-vertex part of
+\cite[(5.31)]{O4}, including pairs internal to each vertex.
+The Haar correction is in $V_2$, and the affine Hessian of the
+quadratic output of this expression in scaled coordinates is
+$\alpha_h$. Subtracting it from the list and adding it to the
+kinetic coefficient gives $B_{h+1}=B_h+\alpha_h$. All changes of
+anchor multiply the spin on the right by a fixed element at fixed
+output. They preserve Haar. On the formal tangent variables the
+recentered matrix is the actual product
+$\exp(tX_x)\exp(-tX_o)$, whose tangent projection through degree
+two is $t(X_x-X_o)-t^2[X_x,X_o]/2$.
+Thus its nonlinear terms in the kinetic and observation rows are
+inside the Taylor vertices. In the surviving order-two list even
+the first correction to the linear chart would have order at
+least three. The normalization $z$ depends only on the parameter
+and contributes a scalar per output site. This verifies the
+coefficient identity without interchanging the limits in depth
+and inverse temperature.
+
+A coupling discrepancy $O_s(\beta^{-1})$ multiplying two angular
+factors only contributes at order $\beta^{-2}$. Earlier Gaussian
+powers, scalar factors and observation normalizations are proportional
+in log to the volume of their layer, and cancel under doubling.
+At the last layer the Gaussian powers of $\beta+B_s$ are
+$-d(m^2-1)/2$ and $-d(4m^2-1)/2$, giving $3d/2$ after doubling.
+
+For precision, the formal calculation here places no growing-support
+admission condition on the fixed period $m$. At a step with output
+period $u=mL^j$ the difference between finite contractions and
+periodized bulk contractions per anchor is $O_L(e^{-cu})$ in
+ordinary absolute coefficient sums. Indeed each discrepancy in
+lifting the connected contraction paths requires total path length
+at least a fixed multiple of $u$. The exponentially weighted
+free kernels and canonical lists bound their tail, with bounded
+degree and a fixed number of tangent components. At this order,
+a winding correction in the quartic or the quadratic list enters
+subsequent steps linearly, by Gaussian averaging and scalar
+contraction. The leading quadratic form is the exactly periodized
+scalar form on each tangent coordinate. Its periodization follows
+from the block Fourier formula of \cite[Section 4]{O4}.
+Thus one step on an ordinary coefficient discrepancy costs at most
+$C_L$ by absolute row sums, including the change of anchor and
+the block volume. No contraction in the compensated norm is
+required for the discrepancy. The sum of all resulting coefficient
+errors, including scalar terms, is bounded by a constant times
+\[
+ \sum_{j\ge0}(1+j)^2 (mL^j)^2 C_L^{j+1} e^{-cmL^j}<\infty .
+\]
+Here the available number of later steps is $j$ and
+$|B_s-B_{s-j}|\le C_L j$. Finally the last pinned Gaussian at
+fixed $m,2m$ has bounded covariance uniformly in free history by
+ellipticity. The bounded canonical lists therefore give a bounded
+last correction. This proves
+$4A(n)-A(2n)=(3d/2) B_s+O_{L,m}(1)$, without requiring a uniform
+remainder in the fixed-$s$ expansion. Comparing with \eqref{eq:pinned}
+gives the result.
+\end{proof}
+\section{Transfer in every nontrivial symmetry sector}
+\label{sec:charged-transfer}
+
+We adapt the block observable argument of \cite[Section 10]{O4}.
+An entropy estimate gives alignment in every stationary Gibbs state,
+and using several spatially separated blocks lets us prescribe a
+symmetry sector even when it is absent from a single spin.
+Write $\delta(u,v)=\|\rho(u)-\rho(v)\|_{\mathrm{HS}}$,
+$G_{\mathrm{eff}}=(G\times G)/\operatorname{diag} Z(G)$ and
+$\ell=L^N$.  The left and right action is $(a,b)u=aub^{-1}$.
+We take time in the first coordinate and use $e_1$ for its unit vector.
+The terminal spins are denoted by $V_X$, $X\in\mathbb Z^2$.
+We will use two features of the block construction.  Given the microscopic
+spins, different terminal spins use independent randomness in disjoint
+ancestral squares of side $\ell$.  The resulting kernels intertwine
+the left and right actions.  Both assertions follow by composing the
+one-step kernels, including their auxiliary choices.
+
+\subsection{Alignment by relative entropy}
+
+\begin{lemma}\label{lem:terminal-entropy}
+Let $\mu$ be any translation-invariant Gibbs state at the bare
+coupling $\beta$.  Apply the block kernels on the infinite lattice.
+Under the terminal bounds of Corollary~\ref{cor:terminal-density},
+for either coordinate direction $e$,
+\[
+  \mathbb E_\mu \delta(V_0,V_e)^2
+       \le C\frac{\log H}{H t_H}=o(1).
+\]
+The estimate is uniform in the admissible depth and the state.
+\end{lemma}
+
+\begin{proof}
+Let $m$ tend to infinity through the admitted dyadic sizes, keeping
+$\beta,N,H$ fixed for this limit.  Restrict $\mu$ to an $m\ell$ by
+$m\ell$ square aligned with the blocks.  Compare with the microscopic
+periodic measure on this square.  Conditional on any exterior, only
+the interactions crossing the cut and the added wrapping interactions
+differ.  Their total oscillation is at most $C\beta m\ell$.  The
+normalized likelihood ratio is bounded above by $\exp(C\beta m\ell)$,
+also after mixing over the exterior.  Apply the same block kernel to
+both laws.  If $\nu_m$ is the terminal marginal from $\mu$ and $P_m$
+the periodic terminal law, then
+\begin{equation}\label{eq:terminal-relative}
+ D(\nu_m\Vert P_m)\le C\beta m\ell .
+\end{equation}
+Indeed the likelihood ratio after applying a kernel is a conditional
+expectation of the incoming ratio. In detail, if the original
+restriction is $r$ times the periodic probability $P$ and $Q$ is
+the common block kernel, the output ratio is
+$\mathbb E_{P(dq)Q(q,dV)}[r(q)\mid V]$ by testing against bounded
+functions of $V$. It is at most the same exponential bound,
+independent of the exterior and hence of $\mu$. The bulk convention
+for $\Delta$ gives exactly the same kernel for every admitted $m$.
+All observations stay inside their
+own blocks, so $\nu_m$ really is the marginal of the infinite array.
+
+Let $\lambda_m$ be normalized product Haar measure on the terminal
+torus and $W_m$ the weight of Corollary~\ref{cor:terminal-density}.
+The single-site ball $\delta(V,1)\le H^{-1/2}$ has Haar mass at
+least $c_2 H^{-d/2}$ by smooth coordinates at the identity.
+On the product of these balls $W_m\ge\exp(-Cm^2)$, so
+$Z_m=\int W_m\,d\lambda_m\ge\exp(-Cm^2\log H)$.
+Use
+\[
+ D(\nu_m\Vert P_m)
+ =D(\nu_m\Vert\lambda_m)+\log Z_m-\mathbb E_{\nu_m}\log W_m .
+\]
+The first term on the right is nonnegative.  Combining
+\eqref{eq:terminal-relative} with the upper estimate on $W_m$
+from the same corollary gives, for $r_e=\delta(V_X,V_Y)$ on $e=XY$,
+\[
+ cH\sum_e\mathbb E_{\nu_m}\min\{r_e^2,t_H r_e\}
+ \le C m^2\log H+C\beta m\ell .
+\]
+Drop wraparound edges and retain the $m(m-1)$ nonwrapping edges in
+one direction.  Their expectations agree by translation invariance
+under block shifts.  Divide by $m(m-1)$ and take $m\to\infty$.
+The last term after division is at most $C\beta\ell/(m-1)$ for
+every state. The left side after division is the same expectation
+in the infinite array for every $m$. Taking the supremum over
+translation-invariant Gibbs states before letting $m$ grow gives
+the same bound without this term. Only then do we increase $\beta$
+and hence the depth.
+Since the chord is bounded, $r^2\le C t_H^{-1}\min\{r^2,t_H r\}$
+for $t_H\le1$.  This proves the lemma.
+\end{proof}
+
+\subsection{The time translation and the lower bound on its gap}
+
+A type means an equivalence class of continuous complex
+irreducible unitary representations.  We use the pullback action on
+functions.  In a translation-invariant reflection-positive Gibbs state
+$\mu$, take the Hilbert space completion of bounded local functions
+on nonnegative times, modulo the null space of
+\[
+ \langle [F],[J]\rangle
+    =\mathbb E_\mu\big[\overline{\theta F}\,J\big],
+\]
+where $\theta$ reflects the arguments through the time-zero slice.
+We assume reflection positivity across both sites and bonds.  This
+includes every subsequential local limit on even periodic squares.
+For site reflections the two halves are conditionally independent
+mirror images given the fixed slices.  For bond reflections each
+crossing kernel $\exp(\beta\,\mathrm{Re}\operatorname{Tr}
+(\rho(u)^*\rho(v)))$ is positive definite by the exponential series
+in the real Euclidean inner product.  Products of these kernels are
+positive definite, giving the reflected inequality on the two halves
+by integration.  Both inequalities pass to local limits on continuous
+tests, then to bounded local tests by $L^2$ approximation.
+
+Let $\tau$ translate supports forward by one time step.  On local
+functions the induced shift $T$ is symmetric by stationarity and
+reflection.  The inequality
+$\|[\tau F]\|^2\le\|[F]\|\,\|[\tau^2 F]\|$
+first shows that the shift respects null vectors.  Iteration, using
+$\|[\tau^j F]\|\le\|F\|_\infty$, then gives a self-adjoint contraction
+on the completion.  Its quadratic form is nonnegative by reflection
+positivity across the bond between times zero and one.
+The screening estimate applied with distant
+pinned boundaries, first to the difference from the left Haar average
+and then to the difference from the right Haar average, shows by the
+Gibbs property that $\mu$ is invariant under both actions.  The induced
+unitary action of $G_{\mathrm{eff}}$ commutes with $T$.  It is strongly
+continuous by approximation with continuous local functions in
+$L^2(\mu)$, which dominates the reflection norm.
+
+Write $\mathcal H_\pi$ for the isotypic space of a type $\pi$ and put
+\[
+    m_\pi=-\log\|T|_{\mathcal H_\pi}\|,
+    \qquad -\log 0=+\infty.
+\]
+Each nontrivial type lifts to a product of two irreducibles of $G$,
+at least one nontrivial.  On that side its Haar projection vanishes.
+Continuous local functions projected to type $\pi$ by character
+integration remain bounded and local, have this zero average pointwise,
+and give a dense set of vectors in $\mathcal H_\pi$.  Denote by
+$a_\beta>0$ a common exponential screening rate in microscopic units
+for the two sides.  For a projected function $F$ and integer $n\ge1$,
+\[
+    0\le\|T^n[F]\|^2
+       =\mathbb E_\mu[\overline{\theta F}\,\tau^{2n}F]
+       \le C_{F,\beta}\exp(-2n a_\beta).
+\]
+Indeed apply Corollary~\ref{cor:infinite} to $\overline{\theta F}$
+and $\tau^{2n}F$. Conjugation and reflection preserve the zero
+average. Their time supports lie in $(-\infty,0]$ and $[2n,\infty)$,
+so their distance is at least $2n$.
+The spectral measure of every such vector is supported in
+$[-e^{-a_\beta},e^{-a_\beta}]$, by taking even moments.
+Density gives $m_\pi\ge a_\beta$ simultaneously for every nontrivial
+type, and the same bound on their Hilbert direct sum.
+
+\subsection{Producing all the effective types}
+
+A single group-valued observable need not see all the types of the
+left and right action.  We use several blocks in a common time slab.
+
+\begin{lemma}\label{lem:effective-types}
+For every type $\pi$ of $G_{\mathrm{eff}}$ there is a finite $k$ and
+a smooth function $f$ on $G^k$ of type $\pi$ for the diagonal action,
+with $\int |f|^2\,dg^{\otimes k}=1$ for normalized Haar measure $dg$.
+\end{lemma}
+
+\begin{proof}
+The kernel of the action on $G$ consists exactly of $(z,z)$ with
+$z\in Z(G)$, as is seen by testing first at the identity and then at
+all other elements.  Thus the finite-dimensional complex span of the
+matrix entries of $\rho(u)$ and their conjugates, as functions of $u$,
+is a faithful unitary representation of $G_{\mathrm{eff}}$ in Haar
+$L^2$.  It is closed under conjugation.  Its matrix coefficients
+separate the elements of $G_{\mathrm{eff}}$.  The unital algebra they
+generate is self-adjoint and uniformly dense by Stone--Weierstrass.
+Products are matrix coefficients of tensor powers.  By Schur
+orthogonality no irreducible can be absent from all those powers.
+Realize the factors on separate copies of $G$ to obtain the assertion.
+\end{proof}
+
+Fix $\pi\ne\mathbf 1$ and $f,k$ as above.  We first check that
+$\|T|_{\mathcal H_\pi}\|>0$ at every $\beta>0$.
+Take $k$ distinct sites in the time-zero slice.  Multiply $f$ on
+these sites by the inverse of the product of all bond weights
+incident to the selected sites within the nonnegative half-space,
+each bond once.  This gives a bounded local function $F$ of
+the same type.  In $\mathbb E_\mu[\overline{\theta F}\,\tau F]$,
+condition on the exterior of the selected sites at times zero and
+one.  The two multipliers cancel all incident weights except the
+$k$ bonds across the reflection plane.  The conditional expectation
+is therefore a strictly positive normalization factor times
+\[
+ \int_{G^k\times G^k}
+ \overline{f(u)}f(v)
+ \exp\!\left(\beta\sum_{i=1}^k\mathrm{Re}\operatorname{Tr}
+         (\rho(u_i)^*\rho(v_i))\right)\,du\,dv .
+\]
+This integral is strictly positive.  The degree-$j$ term of the
+exponential series contributes $\beta^j/j!$ times the squared norm
+of the integral of $f$ against the $j$-fold tensor power of the
+concatenated real coordinate vector.  If all these integrals vanished,
+polynomial density on the embedded compact set would force $f=0$.
+Thus the matrix element $\langle[F],T[F]\rangle$ is positive.
+Since $0\le T\le 1$ this also gives $\|[F]\|^2>0$ in the quotient.
+
+We now obtain the quantitative result.  At a fixed bare coupling and
+depth, place terminal sites $X_1,\ldots,X_k$ at time zero with their
+spatial separations tending to infinity.  Then
+\begin{equation}\label{eq:terminal-haar}
+       \mathbb E_\mu |f(V_{X_1},\ldots,V_{X_k})|^2\ \longrightarrow\ 1 .
+\end{equation}
+Indeed, for a product of one-site continuous tests integrate the
+independent block kernels given the original spins.  The conditional
+mean of a Haar-centered one-site test has zero common-left average on
+its ancestral block by equivariance.  Its expectation against the
+product of the remaining bounded tests tends to zero by screening.
+Subtract one Haar mean at a time and then approximate $|f|^2$ uniformly
+by sums of such products.  This argument makes no mixing assumption
+on invariant observables. Explicitly, for a product of $k$ continuous
+tests bounded by one, each Haar subtraction costs at most
+$2C\ell^2 e^{-a_\beta r}$ by Corollary~\ref{cor:infinite},
+where $r$ is the minimum distance between the microscopic blocks.
+For any fixed uniform approximation by a finite linear combination
+of products the bound is multiplied by at most $k$ times the sum
+of absolute coefficients. The approximation error in the two
+expectations is at most twice its sup norm, independently of $\mu$.
+
+Let $Y_i=X_i+3e_1$.  Write $f_X=f(V_{X_1},\ldots,V_{X_k})$ and
+similarly $f_Y$.  By Lemma~\ref{lem:terminal-entropy} and the triangle
+inequality in $L^2$, $\|f_Y-f_X\|_2=o(1)$ as $H\to\infty$, uniformly
+in the spatial positions.  Smoothness gives a Lipschitz bound for the
+chord metric because the faithful representation is a smooth embedding
+of a compact manifold.  Choose the separations in \eqref{eq:terminal-haar}
+so that $\mathbb E_\mu|f_X|^2\ge 3/4$.  Hence for all large $H$,
+\[
+          \big|\mathbb E_\mu\overline{f_X} f_Y\big|\ge 1/2.
+\]
+For the microscopic ancestral block $B_i$ let $Q_i(q_{B_i},dv)$
+be the integrated observation kernel, obtained by composing all
+steps inside $B_i$. At each step the parent reads only its own
+children and has its own independent tags and observation noise.
+Induction gives the product of these kernels for disjoint ancestors,
+given the microscopic configuration $q$. In particular
+\[
+ F_X(q)=\int f(v_1,\ldots,v_k)\prod_i Q_i(q_{B_i},dv_i)
+\]
+is a bounded local function of type $\pi$ by equivariance.
+All $2k$ blocks for $X,Y$ are disjoint. The product formula gives
+$\mathbb E_\mu\overline{F_X}F_Y=\mathbb E_\mu\overline{f_X}f_Y$
+exactly, regardless of dependence between the underlying spins.
+Translate both slabs by the same amount to put them at times
+$[1-\ell,0]$ and $[2\ell+1,3\ell]$. Write $s=2\ell+1$,
+$U=\theta F_X$ and $V=\tau^{-s}F_Y$ in these coordinates.
+Then $U,V$ have nonnegative time supports and
+\[
+ \mathbb E_\mu\overline{F_X}F_Y=\langle[U],T^s[V]\rangle,\qquad
+ \|[U]\|^2=\mathbb E_\mu\overline{\theta U}U\le\|f\|_\infty^2,
+ \quad \|[V]\|\le\|f\|_\infty .
+\]
+Both vectors have type $\pi$, since reflection and translation
+commute with the group. The bound on $\|[U]\|$ uses
+$\|U\|_\infty=\|F_X\|_\infty\le\|f\|_\infty$ by probability
+integration, and similarly for $V$. We can choose the same
+spatial separation for all states at the given depth. By the
+operator norm on this type we obtain
+\[
+ \tfrac12\le |\langle[U],T^{2\ell+1}[V]\rangle|
+ \le \|[U]\|\|[V]\|\|T|_{\mathcal H_\pi}\|^{2\ell+1}
+ \le \|f\|_\infty^2 e^{-m_\pi(2\ell+1)} .
+\]
+Taking logarithms gives
+\[
+ a_\beta\le m_\pi\le \frac{\log(2\|f\|_\infty^2)}{2\ell+1}.
+\]
+Here $\log(2\ell+1)=\log\ell+O(1)$. All constants in the
+upper bound may depend on the fixed type.
+
+The screening estimate gives $-\log a_\beta\le (8\pi/c_G)\beta+o(\beta)$,
+while the admitted depth gives $\log\ell=(8\pi/c_G)\beta+o(\beta)$.
+Thus
+\[
+        -\log m_\pi=\frac{8\pi}{c_G}\beta+o(\beta)
+\]
+uniformly in the indicated states for each fixed nontrivial type.
+The same limit holds for the gap on the orthogonal complement of
+the left-invariant vectors, and for the gap on the complement of
+the $G_{\mathrm{eff}}$-invariant vectors.  In each case the lower
+bound applies to the whole sum and one fixed type in that sum
+suffices for the upper bound.
+
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result in this paper and assumes full responsibility for its correctness.
+
+\begin{thebibliography}{9}
+\bibitem{O4} OpenAI, \emph{Sharp mass bounds for the two-dimensional
+$O(4)$ model}, manuscript, 23 September 2026;
+\url{https://github.com/openai/math/blob/main/preprints/Sharp-mass-bounds-for-the-two-dimensional-O4-model-September-23-2026/paper.pdf}
+\bibitem{Liu} D.~Z. Liu, \emph{Exponential decay of charged correlations
+at all temperatures in two-dimensional lattice sigma models with
+non-Abelian symmetry}, Zenodo, 2026;
+\url{https://zenodo.org/records/23849842}
+\end{thebibliography}
+\end{document}
