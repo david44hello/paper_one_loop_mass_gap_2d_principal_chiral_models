@@ -1,0 +1,23 @@
+{
+  "challenge_module": "RegistryChallenge",
+  "solution_module": "RegistrySolution",
+  "definition_names": [],
+  "theorem_names": [
+    "PCMMassGap.thm_1_1_model_from_general_facts",
+    "PCMMassGap.thm_1_1_suN_from_general_facts",
+    "PCMMassGap.suN_is_simple_nonabelian_model",
+    "PCMMassGap.exists_rpState",
+    "PCMMassGap.shiftPosObs_contraction",
+    "PCMMassGap.geffActPosObs_norm",
+    "PCMMassGap.embedPosObs_congr",
+    "PCMMassGap.reflectionForm_sesquilinear",
+    "PCMMassGap.suN_compactSpace",
+    "PCMMassGap.suN_exists_ne_one"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}
