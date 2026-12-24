@@ -16,21 +16,25 @@ We determine the leading rate at which the mass gap of the two-dimensional latti
 
 ## Lean 4 Verification
 
-Lean 4 source: https://github.com/david44hello/paper_one_loop_mass_gap_2d_principal_chiral_models/tree/v2/lean (checked with lake comparator using nanoda 0.4.32). 16 of 34 checked statements are proved without outside results, among them Lemmas 4.1 and 4.2 of the O(4) manuscript of OpenAI in the form used here. Some of the 16 are general lemmas with premises, which are proved in Lean where Theorem 1.1 needs them. The other 18 are proved from explicit hypotheses passed as theorem inputs (not custom Lean axioms). Three of these 18, namely Theorem 1.1 and its SU(N) case, both for the objects of this paper, and the existence of the screening data that they use, are proved from Propositions 5.1 and 7.5 of Liu (Zenodo, 2026), one short step printed in Section 6.9 of Liu (Zenodo, 2026), and two short remarks of this paper on their use. The remarks are the corrected weight for the short steps at the end of Appendix A.1, and the remark after Lemma 2.6 that Section 7 of Liu (Zenodo, 2026) applies to every side with the two properties in that lemma. The other 15 are intermediate statements that take the properties of their sections as inputs, and the inputs that Theorem 1.1 uses are proved in Lean as well. The hypotheses from Liu (Zenodo, 2026), the two remarks, the curvature formula behind 2π/λ (Lean defines λ as c_G/4), the rows of Table 1 other than SU(N) and Appendix D are not formalized in Lean. Lean also lists invariance under the site reflection among the properties of the states. It follows from reflection positivity for complex functions.
+Lean 4 source: https://github.com/david44hello/paper_one_loop_mass_gap_2d_principal_chiral_models/tree/main/lean (the main theorems are checked with lake comparator using nanoda 0.4.32). Theorem 1.1 and its SU(N) case, both for the objects of this paper, are proved given three statements based on Liu (Zenodo, 2026), which stand in Lean as an explicit hypothesis of the two theorems (not as custom axioms): Proposition 5.1, one short step printed in Section 6.9 and taken as it is printed there, and Proposition 7.5, taken for every side with the two properties in Lemma 2.6, as remarked after that lemma. Everything else in the two proofs is proved in Lean, including Lemmas 4.1 and 4.2 of the O(4) manuscript of OpenAI in the form used here. That SU(N) with N ≥ 2 is one of the groups of the theorem and that the states exist for every β > 0 are proved without this hypothesis. These four theorems and six lemmas used in the definitions are the ten compared statements. Not formalized: the three statements from Liu (Zenodo, 2026), the corrected weight for the short steps at the end of Appendix A.1, the curvature formula behind 2π/λ (Lean defines λ as c_G/4), the rows of Table 1 other than SU(N) and Appendix D. Lean also lists invariance under the site reflection among the properties of the states. It follows from reflection positivity for complex functions.
 
-The Lean files have not changed since version 2. Their comments cite the numbering of the earlier versions of the paper.
+Theorem numbers as in version 3 of the paper.
+
+Palomar entry: https://palomar-registry.org/entry?id=PALOMAR-2026-12-24-000034&version=1
+
+Blog and proof news: https://mathpreprints.org/u/davegoel/lean/repo/paper_one_loop_mass_gap_2d_principal_chiral_models/
 
 ## Contents
 
 - `one_loop_mass_gap_2d_principal_chiral_models_v3.pdf`: the paper (35 pages)
 - `one_loop_mass_gap_2d_principal_chiral_models_v3.tex`: LaTeX source
 - `lean/`: Lean 4 formalization
-- `comparator/`: files for `lake comparator`
 - `timestamps/`: RFC 3161 and OpenTimestamps proofs
 
 ## Rights
 
-All rights reserved.
+- **The paper (PDF and TeX files at the root):** Copyright (C) Dave Goel 2026–now. All rights reserved.
+- **Lean 4 formalization (`lean/`):** Copyright (C) Dave Goel 2026–now. Licensed under the Apache License, Version 2.0 (see `LICENSE`).
 
 <!-- TIMESTAMP_PROOFS_START -->
 ## Cryptographic Timestamp Proofs

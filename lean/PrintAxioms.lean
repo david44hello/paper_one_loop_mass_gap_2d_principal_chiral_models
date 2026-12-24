@@ -7,6 +7,22 @@ import PCMMassGap
 #print axioms PCMMassGap.thm_1_1_model_from_general_facts
 #check @PCMMassGap.thm_1_1_suN_from_general_facts
 #print axioms PCMMassGap.thm_1_1_suN_from_general_facts
+#check @PCMMassGap.suN_is_simple_nonabelian_model
+#print axioms PCMMassGap.suN_is_simple_nonabelian_model
+#check @PCMMassGap.exists_rpState
+#print axioms PCMMassGap.exists_rpState
+#check @PCMMassGap.shiftPosObs_contraction
+#print axioms PCMMassGap.shiftPosObs_contraction
+#check @PCMMassGap.geffActPosObs_norm
+#print axioms PCMMassGap.geffActPosObs_norm
+#check @PCMMassGap.embedPosObs_congr
+#print axioms PCMMassGap.embedPosObs_congr
+#check @PCMMassGap.reflectionForm_sesquilinear
+#print axioms PCMMassGap.reflectionForm_sesquilinear
+#check @PCMMassGap.suN_compactSpace
+#print axioms PCMMassGap.suN_compactSpace
+#check @PCMMassGap.suN_exists_ne_one
+#print axioms PCMMassGap.suN_exists_ne_one
 #check @PCMMassGap.ricci_one_loop_relation
 #print axioms PCMMassGap.ricci_one_loop_relation
 #check @PCMMassGap.suN_adjoint_casimir
@@ -61,8 +77,6 @@ import PCMMassGap
 #print axioms PCMMassGap.nonvacuity_torus_green_4
 #check @PCMMassGap.nonvacuity_su2_physical_sanity
 #print axioms PCMMassGap.nonvacuity_su2_physical_sanity
-#check @PCMMassGap.suN_is_simple_nonabelian_model
-#print axioms PCMMassGap.suN_is_simple_nonabelian_model
 #check @PCMMassGap.model_screening_application
 #print axioms PCMMassGap.model_screening_application
 #check @PCMMassGap.scalar_block_operators

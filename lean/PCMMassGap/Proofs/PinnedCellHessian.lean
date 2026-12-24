@@ -10,7 +10,7 @@ public import PCMMassGap.Defs.ExternalInputs
 # Concrete Pinned-Cell Hessian & Base Stiffness Bounds (§2.1, `[Liu, §§4, 6]`)
 
 Proves directly in Lean that for every eligible `IsSimpleNonAbelianModel M`, every `β > 0`, and
-every `R ≥ 1`, the set of concrete pinned-cell Hessians (`Defs/ExternalInputs.lean`) is nonempty
+every `R ≥ 1`, the set of concrete pinned-cell Hessians (`Defs/All.lean`) is nonempty
 and bounded above by `β`, giving both `0 ≤ concretePinnedHessianSup M β R` and
 `concretePinnedHessianSup M β R ≤ β` (in particular at `R = 1`).
 -/

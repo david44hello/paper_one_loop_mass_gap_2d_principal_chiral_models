@@ -1,6 +1,7 @@
 -- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
 module
 
+public import PCMMassGap.Defs.All
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.InnerProductSpace.Basic
@@ -27,12 +28,11 @@ public import Mathlib.Topology.ContinuousMap.StoneWeierstrass
 public import Mathlib.Topology.MetricSpace.ProperSpace
 
 /-!
-# Core Physical Definitions for Two-Dimensional Principal Chiral Model Mass Gap
+# Further definitions for the results on single sections
 
-Concrete compact-group, Haar-probability, nearest-neighbor Boltzmann, DLR Gibbs,
-torus partition-function, `EffectiveGroup` irreducible unitary representation,
-reflection-positive state, and spectral-gap structures for
-*One-Loop Mass-Gap Law Proven in Every Charged Sector of 2D Principal Chiral Models*.
+The definitions of Theorem 1.1 are in `Defs/All.lean`. Here are those that only the results on single sections of the paper use:
+the trace of `ad_X ∘ ad_Y`, realizations of a type by functions on `G^k`, right averages, the finite torus with its partition
+functions, its Green function, and the setting of ordered second derivatives.
 -/
 
 @[expose] public section
@@ -43,18 +43,6 @@ open scoped BigOperators Matrix ComplexConjugate
 open MeasureTheory
 
 /-! ### Matrix Frobenius inner product and squared chord norm (§1, §3, §4) -/
-
-/-- Real Frobenius inner product `Re Tr(Aᴴ B)` on `N × N` complex matrices. -/
-noncomputable def frobInner {N : ℕ} (A B : Matrix (Fin N) (Fin N) ℂ) : ℝ :=
-  ((Aᴴ * B).trace).re
-
-/-- Squared Frobenius norm `‖A‖_HS² = Re Tr(Aᴴ A)`. -/
-noncomputable def frobNormSq {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) : ℝ :=
-  frobInner A A
-
-/-- Matrix commutator `ad_X(Y) = X Y - Y X` on `N × N` complex matrices. -/
-def matAd {N : ℕ} (X Y : Matrix (Fin N) (Fin N) ℂ) : Matrix (Fin N) (Fin N) ℂ :=
-  X * Y - Y * X
 
 /-- Complex trace of `Z ↦ ad_X(ad_Y(Z))` on `M_N(ℂ)` computed in the matrix-unit basis `E_{ij}`.
 For `X, Y ∈ 𝔰𝔲(N)` this equals the real trace of `ad_X ∘ ad_Y` on `𝔰𝔲(N)`, since `ad_X` annihilates scalar
@@ -68,70 +56,11 @@ def IsInSuN {N : ℕ} (X : Matrix (Fin N) (Fin N) ℂ) : Prop :=
 
 /-! ### Compact topological/Borel group + faithful unitary representation + Haar probability (§1) -/
 
-/-- The data of a model: a nontrivial compact Hausdorff second-countable topological group `G` with its Borel
-structure, a continuous faithful unitary representation `ρ` of dimension `repDim`, and two positive numbers `dim`
-and `cG`. That `G` is connected, non-Abelian and simple, that `dim` is the dimension of its Lie algebra and that
-`cG` is its adjoint Casimir constant is required in `IsSimpleNonAbelianModel`, not here. -/
-structure PCMGroupRep where
-  /-- Underlying group `G`. -/
-  G : Type
-  /-- Group structure on `G`. -/
-  [grp : Group G]
-  /-- Topology on `G`. -/
-  [top : TopologicalSpace G]
-  /-- Compactness of `G`. -/
-  [compact : CompactSpace G]
-  /-- Hausdorff separation of `G`. -/
-  [t2 : T2Space G]
-  /-- Second-countability of `G`. -/
-  [secondCountable : SecondCountableTopology G]
-  /-- Topological group structure on `G`. -/
-  [isTopGrp : IsTopologicalGroup G]
-  /-- Measurable space structure on `G`. -/
-  [meas : MeasurableSpace G]
-  /-- Borel measurability on `G`. -/
-  [borel : BorelSpace G]
-  /-- Nontriviality of `G` (`G` has at least one non-identity element). -/
-  exists_ne_one : ∃ g : G, g ≠ 1
-  /-- Dimension of the faithful unitary representation `ρ`. -/
-  repDim : ℕ
-  /-- Positivity of the representation dimension. -/
-  repDim_pos : 0 < repDim
-  /-- Faithful finite-dimensional unitary representation `ρ : G →* M_{repDim}(ℂ)`. -/
-  ρ : G →* Matrix (Fin repDim) (Fin repDim) ℂ
-  /-- Continuity of `ρ`. -/
-  ρ_continuous : Continuous ρ
-  /-- Faithfulness (injectivity) of `ρ`. -/
-  ρ_faithful : Function.Injective ρ
-  /-- Unitarity `ρ(g)ᴴ ρ(g) = I` for every `g ∈ G`. -/
-  ρ_unitary : ∀ g : G, (ρ g)ᴴ * ρ g = 1
-  /-- The number `d`, for eligible models the dimension of the Lie algebra. -/
-  dim : ℕ
-  /-- Positivity of `dim`. -/
-  dim_pos : 0 < dim
-  /-- The number `c_G`, for eligible models the adjoint Casimir constant in the trace metric `-Tr(ρ_*(X) ρ_*(Y))`. -/
-  cG : ℝ
-  /-- Strict positivity of `c_G`. -/
-  cG_pos : 0 < cG
-
-attribute [instance] PCMGroupRep.grp PCMGroupRep.top PCMGroupRep.compact PCMGroupRep.t2
-  PCMGroupRep.secondCountable PCMGroupRep.isTopGrp PCMGroupRep.meas PCMGroupRep.borel
-
-/-- Canonical normalized Haar probability measure `dg` on a compact group `M.G`, defined
-directly via Mathlib's `MeasureTheory.Measure.haarMeasure`. -/
-noncomputable def PCMGroupRep.haarProb (M : PCMGroupRep) : Measure M.G :=
-  Measure.haarMeasure ⟨⟨Set.univ, isCompact_univ⟩, by simp [Set.univ_nonempty]⟩
-
 instance PCMGroupRep.haarProb_isProb (M : PCMGroupRep) : IsProbabilityMeasure M.haarProb :=
   ⟨Measure.haarMeasure_self⟩
 
 instance PCMGroupRep.haarProb_isHaar (M : PCMGroupRep) : M.haarProb.IsHaarMeasure :=
   Measure.isHaarMeasure_haarMeasure _
-
-/-- Product normalized Haar probability measure `dg^{\otimes ι}` on any finite index set `ι`. -/
-noncomputable def PCMGroupRep.productHaar (M : PCMGroupRep) (ι : Type*) [Fintype ι] :
-    Measure (ι → M.G) :=
-  Measure.pi (fun _ : ι => M.haarProb)
 
 instance PCMGroupRep.productHaar_isProb (M : PCMGroupRep) (ι : Type*) [Fintype ι] :
     IsProbabilityMeasure (M.productHaar ι) := by
@@ -147,230 +76,11 @@ noncomputable def PCMGroupRep.ricciCoeff (M : PCMGroupRep) : ℝ :=
 noncomputable def PCMGroupRep.oneLoopCoeff (M : PCMGroupRep) : ℝ :=
   8 * Real.pi / M.cG
 
-/-- Nearest-neighbor principal chiral interaction `Φ(x, y) = Re Tr(ρ(x)ᴴ ρ(y))`. -/
-noncomputable def PCMGroupRep.interaction (M : PCMGroupRep) (x y : M.G) : ℝ :=
-  frobInner (M.ρ x) (M.ρ y)
-
 /-- Ambient Hilbert–Schmidt chord distance `δ(x, y) = ‖ρ(x) - ρ(y)‖_HS`. -/
 noncomputable def PCMGroupRep.chordDist (M : PCMGroupRep) (x y : M.G) : ℝ :=
   Real.sqrt (frobNormSq (M.ρ x - M.ρ y))
 
-/-! ### Concrete compact topological/Borel instances for `SU(N)` (`N ≥ 2`) -/
-
-instance suN_isTopologicalGroup (N : ℕ) :
-    IsTopologicalGroup (Matrix.specialUnitaryGroup (Fin N) ℂ) where
-  continuous_mul := by
-    refine Continuous.subtype_mk ?_ _
-    exact (continuous_subtype_val.comp continuous_fst).matrix_mul
-      (continuous_subtype_val.comp continuous_snd)
-  continuous_inv := by
-    refine Continuous.subtype_mk ?_ _
-    change Continuous fun x : Matrix.specialUnitaryGroup (Fin N) ℂ => (x.1)ᴴ
-    exact continuous_pi fun i => continuous_pi fun j =>
-      continuous_star.comp ((continuous_apply i).comp ((continuous_apply j).comp continuous_subtype_val))
-
-instance suN_compactSpace (N : ℕ) : CompactSpace (Matrix.specialUnitaryGroup (Fin N) ℂ) := by
-  have himg : IsCompact
-      (Matrix.specialUnitaryGroup (Fin N) ℂ : Set (Matrix (Fin N) (Fin N) ℂ)) := by
-    refine IsCompact.of_isClosed_subset
-      (isCompact_univ_pi fun _ => isCompact_univ_pi fun _ => isCompact_closedBall (0 : ℂ) 1) ?_ ?_
-    · have hclosed1 : IsClosed {A : Matrix (Fin N) (Fin N) ℂ | Aᴴ * A = 1} := by
-        refine isClosed_eq ?_ continuous_const
-        have hct : Continuous (fun A : Matrix (Fin N) (Fin N) ℂ => Aᴴ) :=
-          continuous_pi fun i => continuous_pi fun j =>
-            continuous_star.comp ((continuous_apply i).comp (continuous_apply j))
-        exact hct.matrix_mul continuous_id
-      have hclosed2 : IsClosed {A : Matrix (Fin N) (Fin N) ℂ | A.det = 1} :=
-        isClosed_eq continuous_id.matrix_det continuous_const
-      convert hclosed1.inter hclosed2 using 1
-      ext A
-      simp [Matrix.mem_specialUnitaryGroup_iff, Matrix.mem_unitaryGroup_iff',
-        Matrix.star_eq_conjTranspose]
-    · intro A hA i _ j _
-      rw [Metric.mem_closedBall, dist_zero_right]
-      have hU : Aᴴ * A = 1 := Matrix.mem_unitaryGroup_iff'.mp hA.1
-      have hjj : (Aᴴ * A) j j = 1 := by rw [hU]; simp
-      rw [Matrix.mul_apply] at hjj
-      have hre := congrArg Complex.re hjj
-      rw [Complex.one_re, Complex.re_sum] at hre
-      have hterm_le : ‖A i j‖ ^ 2 ≤ ∑ k : Fin N, ((Aᴴ j k * A k j).re) := by
-        have hsingle := Finset.single_le_sum
-          (f := fun k : Fin N => (Aᴴ j k * A k j).re)
-          (fun k _ => by
-            simp only [Matrix.conjTranspose_apply, Complex.mul_re, Complex.star_def,
-              Complex.conj_re, Complex.conj_im]
-            nlinarith [sq_nonneg (A k j).re, sq_nonneg (A k j).im])
-          (Finset.mem_univ i)
-        have heq : (Aᴴ j i * A i j).re = ‖A i j‖ ^ 2 := by
-          simp only [Matrix.conjTranspose_apply, Complex.mul_re, Complex.star_def,
-            Complex.conj_re, Complex.conj_im, Complex.sq_norm, Complex.normSq_apply]
-          ring
-        linarith
-      have hsq : ‖A i j‖ ^ 2 ≤ 1 := by linarith
-      nlinarith [norm_nonneg (A i j)]
-  exact isCompact_iff_compactSpace.mp himg
-
-/-- Concrete defining representation of `SU(N)` (`N ≥ 2`) using Mathlib's
-`Matrix.specialUnitaryGroup (Fin N) ℂ` with its compact topological-group & Borel structure,
-`dim = N² - 1`, and `c_G = 2 N`. -/
-noncomputable def suNGroupRep (N : ℕ) (hN : 2 ≤ N) : PCMGroupRep where
-  G := Matrix.specialUnitaryGroup (Fin N) ℂ
-  grp := inferInstance
-  top := inferInstance
-  compact := suN_compactSpace N
-  t2 := inferInstance
-  secondCountable := by
-    have : SecondCountableTopology (Matrix (Fin N) (Fin N) ℂ) :=
-      @secondCountable_of_proper (Fin N → Fin N → ℂ) _ (FiniteDimensional.proper_real _)
-    exact TopologicalSpace.secondCountableTopology_induced _ _ Subtype.val
-  isTopGrp := suN_isTopologicalGroup N
-  meas := borel (Matrix.specialUnitaryGroup (Fin N) ℂ)
-  borel := @BorelSpace.mk _ _ (borel _) rfl
-  exists_ne_one := by
-    let i0 : Fin N := ⟨0, lt_of_lt_of_le (Nat.succ_pos 1) hN⟩
-    let i1 : Fin N := ⟨1, lt_of_lt_of_le (Nat.lt_succ_self 1) hN⟩
-    have hi01 : i0 ≠ i1 := by
-      intro h
-      have := congrArg Fin.val h
-      simp [i0, i1] at this
-    let d : Fin N → ℂ := fun i => if i = i0 ∨ i = i1 then -1 else 1
-    let D : Matrix (Fin N) (Fin N) ℂ := Matrix.diagonal d
-    have hD_unit : D ∈ Matrix.unitaryGroup (Fin N) ℂ := by
-      rw [Matrix.mem_unitaryGroup_iff']
-      ext i j
-      rw [Matrix.star_eq_conjTranspose, Matrix.mul_apply]
-      simp only [D, Matrix.conjTranspose_apply, Matrix.diagonal_apply, Matrix.one_apply]
-      by_cases hij : i = j
-      · subst hij
-        rw [Finset.sum_eq_single i]
-        · simp only [↓reduceIte, d]
-          split_ifs <;> simp
-        · intro k _ hki
-          simp [hki]
-        · intro h; exact (h (Finset.mem_univ i)).elim
-      · simp only [hij, ↓reduceIte]
-        apply Finset.sum_eq_zero
-        intro k _
-        by_cases hki : k = i
-        · subst hki; simp [hij]
-        · simp [hki]
-    have hD_det : D.det = 1 := by
-      rw [Matrix.det_diagonal]
-      have hpair : ({i0, i1} : Finset (Fin N)) ⊆ Finset.univ := Finset.subset_univ _
-      rw [← Finset.prod_sdiff hpair]
-      have hrest : ∏ i ∈ Finset.univ \ ({i0, i1} : Finset (Fin N)), d i = 1 := by
-        apply Finset.prod_eq_one
-        intro i hi
-        simp only [Finset.mem_sdiff, Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton,
-          true_and, not_or] at hi
-        simp [d, hi.1, hi.2]
-      rw [hrest, one_mul, Finset.prod_pair hi01]
-      simp [d]
-    refine ⟨⟨D, Matrix.mem_specialUnitaryGroup_iff.mpr ⟨hD_unit, hD_det⟩⟩, ?_⟩
-    intro heq
-    have hval := congrArg (fun x : Matrix.specialUnitaryGroup (Fin N) ℂ => x.1 i0 i0) heq
-    simp [D, d] at hval
-    norm_num at hval
-  repDim := N
-  repDim_pos := lt_of_lt_of_le (Nat.succ_pos 1) hN
-  ρ :=
-    { toFun := fun U => (U : Matrix (Fin N) (Fin N) ℂ)
-      map_one' := rfl
-      map_mul' := fun _ _ => rfl }
-  ρ_continuous := continuous_subtype_val
-  ρ_faithful := Subtype.val_injective
-  ρ_unitary := fun U => (Matrix.mem_unitaryGroup_iff'.mp U.prop.1)
-  dim := N ^ 2 - 1
-  dim_pos := by
-    have h4 : 4 ≤ N ^ 2 := by nlinarith
-    omega
-  cG := 2 * (N : ℝ)
-  cG_pos := by
-    have hpos : (0 : ℝ) < (N : ℝ) := by exact_mod_cast (lt_of_lt_of_le (Nat.succ_pos 1) hN)
-    linarith
-
 /-! ### Effective left-right symmetry group `G_eff = (G × G) / diag Z(G)` & irreps (§1, §5.3) -/
-
-/-- Left-right action `(a, b) · u = a u b⁻¹` of `G × G` on `G`. -/
-def leftRightAct {G : Type*} [Group G] (p : G × G) (u : G) : G :=
-  p.1 * u * p.2⁻¹
-
-/-- Diagonal center subgroup `diag Z(G) = {(z, z) | z ∈ Z(G)}` of `G × G`. -/
-def diagCenter (G : Type*) [Group G] : Subgroup (G × G) where
-  carrier := {p | p.1 = p.2 ∧ p.1 ∈ Subgroup.center G}
-  mul_mem' := by
-    rintro ⟨a₁, b₁⟩ ⟨a₂, b₂⟩ ⟨h₁, hz₁⟩ ⟨h₂, hz₂⟩
-    dsimp only at h₁ h₂ hz₁ hz₂ ⊢
-    exact ⟨congrArg₂ (· * ·) h₁ h₂, Subgroup.mul_mem _ hz₁ hz₂⟩
-  one_mem' := ⟨rfl, Subgroup.one_mem _⟩
-  inv_mem' := by
-    rintro ⟨a, b⟩ ⟨h, hz⟩
-    dsimp only at h hz ⊢
-    exact ⟨congrArg Inv.inv h, Subgroup.inv_mem _ hz⟩
-
-/-- `diag Z(G)` is a normal subgroup of `G × G`. -/
-instance diagCenter_normal (G : Type*) [Group G] : (diagCenter G).Normal where
-  conj_mem := by
-    rintro ⟨a, b⟩ ⟨hab, hz⟩ ⟨g₁, g₂⟩
-    dsimp only [diagCenter, Subgroup.mem_mk, Set.mem_ofPred_eq] at hab hz ⊢
-    subst hab
-    have h1 : g₁ * a * g₁⁻¹ = a := by
-      rw [Subgroup.mem_center_iff.mp hz g₁]
-      simp
-    have h2 : g₂ * a * g₂⁻¹ = a := by
-      rw [Subgroup.mem_center_iff.mp hz g₂]
-      simp
-    exact ⟨by simp [h1, h2], by simp [h1, hz]⟩
-
-/-- Concrete effective left-right symmetry quotient group `G_eff = (G × G) ⧸ diag Z(G)`. -/
-abbrev EffectiveGroup (G : Type*) [Group G] := (G × G) ⧸ diagCenter G
-
-/-- Induced faithful action of `EffectiveGroup G` on `G`. -/
-def effectiveAct {G : Type*} [Group G] (q : EffectiveGroup G) (u : G) : G :=
-  Quotient.liftOn' q (fun p => leftRightAct p u) (by
-    intro p₁ p₂ hrel
-    have hmem : p₁⁻¹ * p₂ ∈ diagCenter G := (QuotientGroup.leftRel_apply).mp hrel
-    have h1 : p₁.1⁻¹ * p₂.1 = p₁.2⁻¹ * p₂.2 := hmem.1
-    have h2 : p₁.1⁻¹ * p₂.1 ∈ Subgroup.center G := hmem.2
-    have hcomm := Subgroup.mem_center_iff.mp h2 u
-    dsimp only [leftRightAct]
-    calc p₁.1 * u * p₁.2⁻¹
-        = p₁.1 * (u * (p₁.1⁻¹ * p₂.1) * (p₁.1⁻¹ * p₂.1)⁻¹) * p₁.2⁻¹ := by
-            simp [mul_assoc]
-      _ = p₁.1 * ((p₁.1⁻¹ * p₂.1) * u * (p₁.2⁻¹ * p₂.2)⁻¹) * p₁.2⁻¹ := by
-            rw [← hcomm, h1]
-      _ = p₂.1 * u * p₂.2⁻¹ := by
-            simp [mul_assoc])
-
-/-- Action of `EffectiveGroup G` on lattice configurations `(q · ω)(x) = effectiveAct q (ω x)`. -/
-def effectiveActConfig {G : Type*} [Group G] (q : EffectiveGroup G) (ω : (ℤ × ℤ) → G) :
-    (ℤ × ℤ) → G :=
-  fun x => effectiveAct q (ω x)
-
-/-- Continuous finite-dimensional complex irreducible unitary representation `π` of
-`EffectiveGroup M.G` (`§1`, `§5.2`, `§5.3`). -/
-structure EffectiveIrrep (M : PCMGroupRep) where
-  /-- Representation Hilbert space `V_π`. -/
-  V : Type
-  [normedV : NormedAddCommGroup V]
-  [innerV : InnerProductSpace ℂ V]
-  [finDimV : FiniteDimensional ℂ V]
-  /-- Nonzero dimension (`V_π ≠ 0`). -/
-  nontrivialV : Nontrivial V
-  /-- Unitary representation homomorphism `ρ_π : G_eff →* U(V_π)`. -/
-  rep : EffectiveGroup M.G →* (V →ₗᵢ[ℂ] V)
-  /-- Continuity of orbit maps `q ↦ ρ_π(q) v`. -/
-  rep_continuous : ∀ v : V, Continuous (fun q : EffectiveGroup M.G => rep q v)
-  /-- Irreducibility: every `G_eff`-invariant subspace of `V_π` is `⊥` or `⊤`. -/
-  irreducible : ∀ W : Submodule ℂ V, (∀ q, ∀ v ∈ W, rep q v ∈ W) → W = ⊥ ∨ W = ⊤
-
-attribute [instance] EffectiveIrrep.normedV EffectiveIrrep.innerV EffectiveIrrep.finDimV
-  EffectiveIrrep.nontrivialV
-
-/-- An irreducible representation `π` of `G_eff` is nontrivial iff some `q ∈ G_eff` acts
-non-identically on `V_π`. -/
-def EffectiveIrrep.IsNontrivial {M : PCMGroupRep} (π : EffectiveIrrep M) : Prop :=
-  ∃ (q : EffectiveGroup M.G) (v : π.V), π.rep q v ≠ v
 
 /-- Actual product Haar `L²` norm squared `∫_{G^k} ‖f(u)‖² dg^{\otimes k}` (§5.3, Lemma 5.2). -/
 noncomputable def haarL2Sq (M : PCMGroupRep) {k : ℕ} (f : (Fin k → M.G) → ℂ) : ℝ :=
@@ -443,54 +153,9 @@ structure TypeRealization (M : PCMGroupRep) (π : EffectiveIrrep M) where
 
 /-! ### Square lattice `ℤ²`, finite-volume Boltzmann measures, and DLR Gibbs states (§2, §5) -/
 
-/-- Sites of the two-dimensional square lattice `ℤ²`. -/
-abbrev LatticeSite := ℤ × ℤ
-
-/-- Microscopic `ℓ^∞` distance `dist(x, y) = max(|x₁ - y₁|, |x₂ - y₂|)` on `ℤ²` (§2). -/
-def latticeDist (x y : LatticeSite) : ℕ :=
-  max (x.1 - y.1).natAbs (x.2 - y.2).natAbs
-
-/-- Distance separation predicate: every `x ∈ A` and `y ∈ B` satisfy `r ≤ dist(x, y)`. -/
-def SetsSeparatedBy (A B : Finset LatticeSite) (r : ℕ) : Prop :=
-  ∀ x ∈ A, ∀ y ∈ B, r ≤ latticeDist x y
-
-/-- Lattice translation `(dx, dy)` on configurations `(shiftLattice dx dy ω)(x) = ω(x + (dx, dy))`. -/
-def shiftLattice {G : Type*} (dx dy : ℤ) (ω : LatticeSite → G) : LatticeSite → G :=
-  fun x => ω (x.1 + dx, x.2 + dy)
-
-/-- Site reflection across the `x₁ = 0` time slice: `(θ ω)(x₁, x₂) = ω(-x₁, x₂)`. -/
-def siteReflect {G : Type*} (ω : LatticeSite → G) : LatticeSite → G :=
-  fun x => ω (-x.1, x.2)
-
-/-- A spin configuration on `ℤ²` taking values in `G`. -/
-abbrev LatticeConfig (G : Type) := LatticeSite → G
-
-/-- A complex-valued observable on `ℤ²` spin configurations. -/
-abbrev LocalObs (G : Type) := LatticeConfig G → ℂ
-
-/-- Observable `F` depends only on spins in the finite subset `A ⊂ ℤ²`. -/
-def SupportedOn {G : Type} (A : Finset LatticeSite) (F : LocalObs G) : Prop :=
-  ∀ ω₁ ω₂ : LatticeConfig G, (∀ x ∈ A, ω₁ x = ω₂ x) → F ω₁ = F ω₂
-
-/-- Observable `H` depends only on spins outside `Λ` (on `Λᶜ`). -/
-def SupportedOutside {G : Type} (Λ : Finset LatticeSite) (H : LocalObs G) : Prop :=
-  ∀ ω₁ ω₂ : LatticeConfig G, (∀ x, x ∉ Λ → ω₁ x = ω₂ x) → H ω₁ = H ω₂
-
-/-- Pointwise supremum bound `‖F(ω)‖ ≤ M` for all configurations `ω`. -/
-def BoundedObs {G : Type} (M : ℝ) (F : LocalObs G) : Prop :=
-  ∀ ω : LatticeConfig G, ‖F ω‖ ≤ M
-
-/-- Simultaneous left translation `(L_g ω)(x) = g * ω(x)` on `ℤ²`. -/
-def shiftLeftConfig {G : Type} [Group G] (g : G) (ω : LatticeConfig G) : LatticeConfig G :=
-  fun x => g * ω x
-
 /-- Simultaneous right translation `(R_g ω)(x) = ω(x) * g⁻¹` on `ℤ²`. -/
 def shiftRightConfig {G : Type} [Group G] (g : G) (ω : LatticeConfig G) : LatticeConfig G :=
   fun x => ω x * g⁻¹
-
-/-- Concrete zero left Haar average: `∫_G F(L_g ω) dg = 0` for every configuration `ω` (§2). -/
-def HasZeroLeftAvg (M : PCMGroupRep) (F : LocalObs M.G) : Prop :=
-  ∀ ω : LatticeConfig M.G, ∫ g : M.G, F (shiftLeftConfig g ω) ∂M.haarProb = 0
 
 /-- Concrete zero right Haar average: `∫_G F(R_g ω) dg = 0` for every configuration `ω` (§2). -/
 def HasZeroRightAvg (M : PCMGroupRep) (F : LocalObs M.G) : Prop :=
@@ -499,95 +164,6 @@ def HasZeroRightAvg (M : PCMGroupRep) (F : LocalObs M.G) : Prop :=
 /-- Concrete zero left-or-right Haar average (`§2`, Proposition 2.1, Corollary 2.2). -/
 def HasZeroLeftOrRightAvg (M : PCMGroupRep) (F : LocalObs M.G) : Prop :=
   HasZeroLeftAvg M F ∨ HasZeroRightAvg M F
-
-/-- Finite square-lattice subgraph `Λ` with arbitrary pin set `P`, arbitrary pin values
-`pinValues : LatticeSite → M.G`, and signed nearest-neighbor edge couplings `|β_e| ≤ β`
-(`§2`, Proposition 2.1). -/
-structure FiniteSubgraphData (M : PCMGroupRep) (β : ℝ) where
-  /-- Finite set of lattice sites. -/
-  sites : Finset LatticeSite
-  /-- Arbitrary subset of pinned sites. -/
-  pins : Finset LatticeSite
-  /-- Boundary / pin spin assignment on pinned sites. -/
-  pinValues : LatticeSite → M.G
-  /-- Signed nearest-neighbor edge couplings `β_e` of modulus at most `β`. -/
-  edgeCoupling : LatticeSite → LatticeSite → ℝ
-  /-- Coupling modulus bound `|β_e(x, y)| ≤ β`. -/
-  coupling_bound : ∀ x y, |edgeCoupling x y| ≤ β
-
-/-- Unpinned sites `Λ \ P` of a finite subgraph `G_sub`. -/
-def FiniteSubgraphData.unpinned {M : PCMGroupRep} {β : ℝ}
-    (G_sub : FiniteSubgraphData M β) : Finset LatticeSite :=
-  G_sub.sites \ G_sub.pins
-
-/-- Extend an unpinned spin assignment `η : (Λ \ P) → G` by `G_sub.pinValues` outside `Λ \ P`. -/
-def FiniteSubgraphData.extendConfig {M : PCMGroupRep} {β : ℝ}
-    (G_sub : FiniteSubgraphData M β) (η : {x // x ∈ G_sub.unpinned} → M.G) : LatticeConfig M.G :=
-  fun x => if hx : x ∈ G_sub.unpinned then η ⟨x, hx⟩ else G_sub.pinValues x
-
-/-- Concrete nearest-neighbor Boltzmann weight `exp(∑_{⟨x,y⟩ ⊂ Λ} β_e Φ(ω_x, ω_y))` on a finite
-subgraph `G_sub`, counting each positively oriented horizontal and vertical edge inside `sites`
-once (`§2`). -/
-noncomputable def finVolBoltzmann (M : PCMGroupRep) {β : ℝ}
-    (G_sub : FiniteSubgraphData M β) (η : {x // x ∈ G_sub.unpinned} → M.G) : ℝ :=
-  let ω := G_sub.extendConfig η
-  Real.exp (∑ x ∈ G_sub.sites,
-    ((if (x.1 + 1, x.2) ∈ G_sub.sites then
-        G_sub.edgeCoupling x (x.1 + 1, x.2) * M.interaction (ω x) (ω (x.1 + 1, x.2))
-      else 0) +
-     (if (x.1, x.2 + 1) ∈ G_sub.sites then
-        G_sub.edgeCoupling x (x.1, x.2 + 1) * M.interaction (ω x) (ω (x.1, x.2 + 1))
-      else 0)))
-
-/-- Concrete finite-volume partition function `Z_{Λ, P, β_e} = ∫ exp(H) dλ_{Λ\P}` (`§2`). -/
-noncomputable def finVolZ (M : PCMGroupRep) {β : ℝ} (G_sub : FiniteSubgraphData M β) : ℝ :=
-  ∫ η : {x // x ∈ G_sub.unpinned} → M.G,
-    finVolBoltzmann M G_sub η ∂(M.productHaar {x // x ∈ G_sub.unpinned})
-
-/-- Concrete finite-volume Boltzmann expectation `E_{Λ, P, β_e}[F]` (`§2`, Proposition 2.1). -/
-noncomputable def finVolExpect (M : PCMGroupRep) {β : ℝ}
-    (G_sub : FiniteSubgraphData M β) (F : LocalObs M.G) : ℂ :=
-  ((finVolZ M G_sub : ℝ) : ℂ)⁻¹ *
-    ∫ η : {x // x ∈ G_sub.unpinned} → M.G,
-      ((finVolBoltzmann M G_sub η : ℝ) : ℂ) * F (G_sub.extendConfig η)
-      ∂(M.productHaar {x // x ∈ G_sub.unpinned})
-
-/-- Exterior nearest-neighbor boundary `∂Λ = {y ∉ Λ | ∃ x ∈ Λ, dist_1(x, y) = 1}` of `Λ ⊂ ℤ²`. -/
-def latticeBoundary (Λ : Finset LatticeSite) : Finset LatticeSite :=
-  (Λ.biUnion fun x => {(x.1 + 1, x.2), (x.1 - 1, x.2), (x.1, x.2 + 1), (x.1, x.2 - 1)}) \ Λ
-
-/-- Standard nearest-neighbor DLR finite subgraph on `Λ ∪ ∂Λ` pinned by `ω` on `∂Λ` with uniform
-coupling `β ≥ 0`. -/
-def dlrSubgraph (M : PCMGroupRep) {β : ℝ} (hβ : 0 ≤ β)
-    (Λ : Finset LatticeSite) (ω : LatticeConfig M.G) : FiniteSubgraphData M β where
-  sites := Λ ∪ latticeBoundary Λ
-  pins := latticeBoundary Λ
-  pinValues := ω
-  edgeCoupling := fun _ _ => β
-  coupling_bound := fun _ _ => by rw [abs_of_nonneg hβ]
-
-/-- Concrete infinite-volume DLR Gibbs state at inverse temperature `β ≥ 0`: a probability
-measure `μ` on `LatticeConfig M.G` satisfying the exact finite-volume nearest-neighbor
-conditional Boltzmann specification for every finite region `Λ ⊂ ℤ²` (`§2`, Corollary 2.2). -/
-structure IsGibbsState (M : PCMGroupRep) {β : ℝ} (hβ : 0 ≤ β)
-    (μ : Measure (LatticeConfig M.G)) : Prop where
-  isProb : IsProbabilityMeasure μ
-  dlr_eq : ∀ (Λ : Finset LatticeSite) (F H : LocalObs M.G) (normF normH : ℝ),
-    Measurable F → Measurable H →
-    BoundedObs normF F → BoundedObs normH H →
-    SupportedOutside Λ H →
-    ∫ ω, F ω * H ω ∂μ = ∫ ω, finVolExpect M (dlrSubgraph M hβ Λ ω) F * H ω ∂μ
-
-/-- Translation invariance of a lattice probability measure `μ` under `ℤ²` shifts. -/
-def IsTranslationInvariant (M : PCMGroupRep) (μ : Measure (LatticeConfig M.G)) : Prop :=
-  ∀ (dx dy : ℤ), Measure.map (shiftLattice dx dy) μ = μ
-
-/-- `G_eff`-invariance of a lattice probability measure `μ`: for every `q ∈ G_eff`,
-`μ` is invariant under the simultaneous diagonal action `ω ↦ effectiveActConfig q ω` (§1, §5.2). -/
-def IsGeffInvariant (M : PCMGroupRep) (μ : Measure (LatticeConfig M.G)) : Prop :=
-  ∀ (q : EffectiveGroup M.G) (A : Finset LatticeSite) (F : LocalObs M.G) (normF : ℝ),
-    Measurable F → SupportedOn A F → BoundedObs normF F →
-    ∫ ω, F (effectiveActConfig q ω) ∂μ = ∫ ω, F ω ∂μ
 
 /-- Coordinate directions on `ℤ²` (`e₁` = time, `e₂` = space, used in Lemma 5.1). -/
 inductive CoordDir
@@ -736,21 +312,5 @@ noncomputable def chordFourthCoeff {N : ℕ} (X Y : Matrix (Fin N) (Fin N) ℂ) 
   (1 / 4 : ℝ) * frobInner (X ^ 2 - Y ^ 2) (X ^ 2 - Y ^ 2) +
   (1 / 6 : ℝ) * frobInner (X - Y) (X ^ 3 - Y ^ 3) +
   (1 / 6 : ℝ) * frobInner (X ^ 3 - Y ^ 3) (X - Y)
-
-/-! ### Hilbert-space transfer operator, spectral gap, and uniform limits (§1, §5) -/
-
-/-- Operator norm `‖T|_K‖` of a bounded operator `T : ℋ →L[ℂ] ℋ` restricted to a subspace `K`. -/
-noncomputable def restrictedOpNorm {ℋ : Type*} [NormedAddCommGroup ℋ] [InnerProductSpace ℂ ℋ]
-    (T : ℋ →L[ℂ] ℋ) (K : Submodule ℂ ℋ) : ℝ :=
-  ‖T.comp K.subtypeL‖
-
-/-- Spectral gap `m = -log r` for an operator norm `r`. All main statements establish
-`0 < r < 1` separately so `0 < spectralGap r < ∞` is genuine and finite. -/
-noncomputable def spectralGap (opNorm : ℝ) : ℝ :=
-  -Real.log opNorm
-
-/-- Uniform convergence of `f β s` to `L` as `β → ∞`, with threshold `β₀` independent of `s`. -/
-def TendstoUniformlyAtTop {State : ℝ → Type*} (f : ∀ β, State β → ℝ) (L : ℝ) : Prop :=
-  ∀ ε > 0, ∃ β₀ > 0, ∀ β ≥ β₀, ∀ s : State β, |f β s - L| < ε
 
 end PCMMassGap

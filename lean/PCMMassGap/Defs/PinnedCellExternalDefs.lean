@@ -1,6 +1,7 @@
 -- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
 module
 
+public import PCMMassGap.Defs.All
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import PCMMassGap.Defs.Core
@@ -11,7 +12,7 @@ public import PCMMassGap.Defs.ExternalInputs
 
 Definitions only: subcells and the coarse ring, the current of a field on the edges, the discrete `C¹` norm,
 evaluations of Fourier modes, and the record `LiuPinnedCellInputs`. The outside input of the final theorems is
-`LiuStatements` (`Defs/LiuStatements.lean`). `LiuPinnedCellInputs` follows from it by `LiuStatements.toPinnedCellInputs`
+`LiuStatements` (`Defs/All.lean`). `LiuPinnedCellInputs` follows from it by `LiuStatements.toPinnedCellInputs`
 (`Proofs/LiuInterpolation.lean`).
 -/
 
@@ -81,21 +82,6 @@ noncomputable def ringExpect (M : PCMGroupRep) {β : ℝ} {R L : ℕ}
       ∂(M.productHaar {x // x ∈ ringSites R L})
 
 /-! ### 3. Concrete Staggered Edge-Field Current and Valid-Neighbor Discrete `C¹` Norm -/
-
-/-- Concrete `S × S` pinned-cell current `X_S(F)` tested against staggered matrix-valued edge
-fields `F₁` (on `cellHorizEdges S`) and `F₂` (on `cellVertEdges S`), with halved tangential
-boundary weights and `1 / S` normalization (`[Liu, §4]`). -/
-noncomputable def pinnedCellCurrentOfField (M : PCMGroupRep) {β : ℝ} {S : ℕ}
-    (C : PinnedCellData M β S)
-    (F₁ F₂ : LatticeSite → Matrix (Fin M.repDim) (Fin M.repDim) ℂ)
-    (ω : LatticeConfig M.G) : ℝ :=
-  -((1 : ℝ) / (S : ℝ)) * (
-    (∑ p ∈ cellHorizEdges S,
-      horizEdgeWeight S p * C.horizCoupling p *
-        ((M.ρ (ω p))ᴴ * F₁ p * M.ρ (ω (p.1 + 1, p.2))).trace.re) +
-    (∑ p ∈ cellVertEdges S,
-      vertEdgeWeight S p * C.vertCoupling p *
-        ((M.ρ (ω p))ᴴ * F₂ p * M.ρ (ω (p.1, p.2 + 1))).trace.re))
 
 /-- Nonnegative finite-set supremum helper (returns `0` on empty finsets, exact at `S = 1`). -/
 noncomputable def finsetSupNonneg {α : Type*} (s : Finset α) (f : α → ℝ) : ℝ :=

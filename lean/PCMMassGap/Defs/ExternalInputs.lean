@@ -1,6 +1,7 @@
 -- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
 module
 
+public import PCMMassGap.Defs.All
 public import Mathlib.Analysis.Matrix.Spectrum
 public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -23,7 +24,7 @@ The theorems for single sections of the paper take these records as hypotheses. 
 `GeneralCompactGroupFacts` are proved in `Proofs/OutsideFacts.lean`, and the other records, except
 `LiuWeightedSumInputs`, are constructed from `LiuStatements` and the proved `SharpO4ScalarOperators`. The record
 `LiuWeightedSumInputs` is only a hypothesis of `liu_prop_6_4_sqrt_correction`. All physical measures, expectations, Hilbert spaces, transfer
-operators, symmetry sectors and relative entropies are concrete, see `Defs/Core.lean` and `Defs/Hilbert.lean`.
+operators, symmetry sectors and relative entropies are concrete, see `Defs/All.lean` and `Defs/Core.lean`.
 
 All qualifications of the paper are preserved: no invariant-sector gap, no mass
 ratios, and no uniqueness of Gibbs states are assumed or claimed.
@@ -215,123 +216,6 @@ noncomputable def longStepNext {M : PCMGroupRep} (P : StiffnessParams M) (β h L
     P.Cquad * L_log ^ 2 / (h + 1))
 
 /-! ### Concrete pinned square-cell Hessian (`§2.1`, `[Liu, §§4, 6]`) -/
-
-/-- Exact real Lie algebra `𝔤 = T_1(ρ(G)) ⊆ u(repDim)` via `NormedSpace.exp`. -/
-def IsInLieAlg (M : PCMGroupRep) (X : Matrix (Fin M.repDim) (Fin M.repDim) ℂ) : Prop :=
-  Xᴴ = -X ∧ ∀ t : ℝ, ∃ g : M.G, M.ρ g = NormedSpace.exp ((t : ℂ) • X)
-
-/-- Pinned square cell sites `{0, ..., R} × {0, ..., R} ⊂ ℤ²`. -/
-def cellSites (R : ℕ) : Finset LatticeSite :=
-  Finset.Icc (0 : ℤ) (R : ℤ) ×ˢ Finset.Icc (0 : ℤ) (R : ℤ)
-
-/-- Boundary (ring) sites of the `R × R` pinned square cell. -/
-def cellBoundary (R : ℕ) : Finset LatticeSite :=
-  (cellSites R).filter (fun p => p.1 = 0 ∨ p.1 = (R : ℤ) ∨ p.2 = 0 ∨ p.2 = (R : ℤ))
-
-/-- Interior (free) sites of the `R × R` pinned square cell. -/
-def cellInterior (R : ℕ) : Finset LatticeSite :=
-  cellSites R \ cellBoundary R
-
-/-- Horizontal edge set `{(x, y) | 0 ≤ x < R, 0 ≤ y ≤ R}` of the `R × R` cell. -/
-def cellHorizEdges (R : ℕ) : Finset LatticeSite :=
-  Finset.Ico (0 : ℤ) (R : ℤ) ×ˢ Finset.Icc (0 : ℤ) (R : ℤ)
-
-/-- Vertical edge set `{(x, y) | 0 ≤ x ≤ R, 0 ≤ y < R}` of the `R × R` cell. -/
-def cellVertEdges (R : ℕ) : Finset LatticeSite :=
-  Finset.Icc (0 : ℤ) (R : ℤ) ×ˢ Finset.Ico (0 : ℤ) (R : ℤ)
-
-/-- Halved tangential boundary weight for a horizontal edge at height `y`: `1/2` on `y ∈ {0, R}`,
-`1` in the interior (`§2.1`). -/
-noncomputable def horizEdgeWeight (R : ℕ) (p : LatticeSite) : ℝ :=
-  if p.2 = 0 ∨ p.2 = (R : ℤ) then (1 / 2 : ℝ) else 1
-
-/-- Halved tangential boundary weight for a vertical edge at column `x`: `1/2` on `x ∈ {0, R}`,
-`1` in the interior (`§2.1`). -/
-noncomputable def vertEdgeWeight (R : ℕ) (p : LatticeSite) : ℝ :=
-  if p.1 = 0 ∨ p.1 = (R : ℤ) then (1 / 2 : ℝ) else 1
-
-/-- Permitted pinned square-cell parameters on the `R × R` cell: arbitrary boundary spins and
-arbitrary signed edge couplings `|β_e| ≤ β`. -/
-structure PinnedCellData (M : PCMGroupRep) (β : ℝ) (R : ℕ) where
-  pinValues : LatticeSite → M.G
-  horizCoupling : LatticeSite → ℝ
-  vertCoupling : LatticeSite → ℝ
-  horiz_bound : ∀ p, |horizCoupling p| ≤ β
-  vert_bound : ∀ p, |vertCoupling p| ≤ β
-
-/-- Extend interior spins `η` by `C.pinValues` on the boundary of the `R × R` cell. -/
-def PinnedCellData.extendConfig {M : PCMGroupRep} {β : ℝ} {R : ℕ}
-    (C : PinnedCellData M β R) (η : {x // x ∈ cellInterior R} → M.G) : LatticeConfig M.G :=
-  fun x => if hx : x ∈ cellInterior R then η ⟨x, hx⟩ else C.pinValues x
-
-/-- Boltzmann weight on the pinned `R × R` cell with halved tangential boundary weights. -/
-noncomputable def pinnedCellBoltzmann (M : PCMGroupRep) {β : ℝ} {R : ℕ}
-    (C : PinnedCellData M β R) (η : {x // x ∈ cellInterior R} → M.G) : ℝ :=
-  let ω := C.extendConfig η
-  Real.exp (
-    (∑ p ∈ cellHorizEdges R,
-      horizEdgeWeight R p * C.horizCoupling p * M.interaction (ω p) (ω (p.1 + 1, p.2))) +
-    (∑ p ∈ cellVertEdges R,
-      vertEdgeWeight R p * C.vertCoupling p * M.interaction (ω p) (ω (p.1, p.2 + 1))))
-
-/-- Partition function of the pinned `R × R` cell. -/
-noncomputable def pinnedCellZ (M : PCMGroupRep) {β : ℝ} {R : ℕ}
-    (C : PinnedCellData M β R) : ℝ :=
-  ∫ η : {x // x ∈ cellInterior R} → M.G,
-    pinnedCellBoltzmann M C η ∂(M.productHaar {x // x ∈ cellInterior R})
-
-/-- Real expectation of `f` under the pinned `R × R` cell Boltzmann measure. -/
-noncomputable def pinnedCellExpect (M : PCMGroupRep) {β : ℝ} {R : ℕ}
-    (C : PinnedCellData M β R) (f : LatticeConfig M.G → ℝ) : ℝ :=
-  (pinnedCellZ M C)⁻¹ *
-    ∫ η : {x // x ∈ cellInterior R} → M.G,
-      pinnedCellBoltzmann M C η * f (C.extendConfig η)
-      ∂(M.productHaar {x // x ∈ cellInterior R})
-
-/-- Current `X_R(A)` on the pinned `R × R` cell for a constant field `A = (A₁, A₂) ∈ 𝔤²`. -/
-noncomputable def pinnedCellCurrent (M : PCMGroupRep) {β : ℝ} {R : ℕ}
-    (C : PinnedCellData M β R)
-    (A₁ A₂ : Matrix (Fin M.repDim) (Fin M.repDim) ℂ) (ω : LatticeConfig M.G) : ℝ :=
-  -((1 : ℝ) / (R : ℝ)) * (
-    (∑ p ∈ cellHorizEdges R,
-      horizEdgeWeight R p * C.horizCoupling p *
-        ((M.ρ (ω p))ᴴ * A₁ * M.ρ (ω (p.1 + 1, p.2))).trace.re) +
-    (∑ p ∈ cellVertEdges R,
-      vertEdgeWeight R p * C.vertCoupling p *
-        ((M.ρ (ω p))ᴴ * A₂ * M.ρ (ω (p.1, p.2 + 1))).trace.re))
-
-/-- Contact (second derivative of energy) `K_R(A)` on the pinned `R × R` cell for `A = (A₁, A₂)`. -/
-noncomputable def pinnedCellContact (M : PCMGroupRep) {β : ℝ} {R : ℕ}
-    (C : PinnedCellData M β R)
-    (A₁ A₂ : Matrix (Fin M.repDim) (Fin M.repDim) ℂ) (ω : LatticeConfig M.G) : ℝ :=
-  -((1 : ℝ) / ((R : ℝ) ^ 2)) * (
-    (∑ p ∈ cellHorizEdges R,
-      horizEdgeWeight R p * C.horizCoupling p *
-        ((M.ρ (ω p))ᴴ * (A₁ * A₁) * M.ρ (ω (p.1 + 1, p.2))).trace.re) +
-    (∑ p ∈ cellVertEdges R,
-      vertEdgeWeight R p * C.vertCoupling p *
-        ((M.ρ (ω p))ᴴ * (A₂ * A₂) * M.ρ (ω (p.1, p.2 + 1))).trace.re))
-
-/-- Exact pinned-cell Hessian `H_R(A, A) = E[K_R(A)] - Var(X_R(A))` (`§2.1`). -/
-noncomputable def pinnedCellHessian (M : PCMGroupRep) {β : ℝ} {R : ℕ}
-    (C : PinnedCellData M β R)
-    (A₁ A₂ : Matrix (Fin M.repDim) (Fin M.repDim) ℂ) : ℝ :=
-  let mX := pinnedCellExpect M C (pinnedCellCurrent M C A₁ A₂)
-  pinnedCellExpect M C (pinnedCellContact M C A₁ A₂) -
-    pinnedCellExpect M C (fun ω => (pinnedCellCurrent M C A₁ A₂ ω - mX) ^ 2)
-
-/-- Set of all pinned-cell Hessian values over permitted pins, couplings `|β_e| ≤ β`, and
-unit constant fields `A = (A₁, A₂) ∈ 𝔤²` (`|A₁|² + |A₂|² = 1`). -/
-def pinnedCellHessianSet (M : PCMGroupRep) (β : ℝ) (R : ℕ) : Set ℝ :=
-  {h : ℝ | ∃ (C : PinnedCellData M β R)
-      (A₁ A₂ : Matrix (Fin M.repDim) (Fin M.repDim) ℂ),
-      IsInLieAlg M A₁ ∧ IsInLieAlg M A₂ ∧
-      frobNormSq A₁ + frobNormSq A₂ = 1 ∧
-      h = pinnedCellHessian M C A₁ A₂}
-
-/-- Concrete uniform pinned-cell Hessian supremum `sup H_R(A, A)` (`§2.1`). -/
-noncomputable def concretePinnedHessianSup (M : PCMGroupRep) (β : ℝ) (R : ℕ) : ℝ :=
-  sSup (pinnedCellHessianSet M β R)
 
 /-- External `[Liu, §§6–7]` pinned-cell Hessian and disagreement-percolation inputs for
 Proposition 2.1 (`prop:screen`), operating directly on the CONCRETE finite-volume Boltzmann
@@ -582,10 +466,9 @@ structure BlockClosureExternalInputs (M : PCMGroupRep) where
   retainedEnergy_meas : ∀ (m : ℕ) [NeZero m] (h : ℕ) (t : ℝ), Measurable (retainedEnergy m h t)
   retainedError_meas : ∀ (m : ℕ) [NeZero m] (h : ℕ) (t b : ℝ), Measurable (retainedError m h t b)
   retainedCover_meas : ∀ (m : ℕ) [NeZero m] (h : ℕ) (t b : ℝ), Measurable (retainedCover m h t b)
-  /-- At initial depth `h = 0`, the regular/seven-list error `R_{0, t, β} = 0` vanishes and the
-  total represented weight `W_{0, t, β}(V)` equals the exact bare torus Boltzmann weight
-  `torusBoltzmannWeight M m β V`, with the cutoff-dependent cover `Ξ_{0, t, β}(V)` absorbing
-  the exact bad-edge mask difference (`§3`). -/
+  /-- At depth `h = 0` the error `R_{0, t, β}` is zero, and the weight `W_{0, t, β}(V)` is the torus Boltzmann weight
+  `torusBoltzmannWeight M m β V`. In the model application the cover `Ξ_{0, t, β}(V)` takes up the difference that the mask of the bad edges
+  makes (`§3`). The record does not ask for this form. -/
   initial_error_zero : ∀ (m : ℕ) [NeZero m] (t β : ℝ) (V : TorusConfig M m),
     retainedError m 0 t β V = 0
   initial_weight_eq : ∀ (m : ℕ) [NeZero m] (t β : ℝ) (V : TorusConfig M m),
@@ -673,9 +556,9 @@ structure BlockClosureExternalInputs (M : PCMGroupRep) where
   small_ball_haar_vol :
     ∀ r : ℝ, 0 < r → r ≤ 1 →
       c_haar * r ^ M.dim ≤ (M.haarProb {g : M.G | M.chordDist g 1 ≤ r}).toReal
-  /-- Trajectory-indexed single-block ancestral observation Markov kernel
-  `Q_{β, H, N} : (L^N × L^N → G) ⇝ G` obtained by composing all `N` steps with the exact
-  running coupling history `b_0, ..., b_{N-1}` inside a single `L^N × L^N` block (`§5.1`, `§5.3`). -/
+  /-- A Markov kernel from the spins of one `L^N × L^N` block to `G`. In the model application it is the kernel `Q_{β, H, N}` that composes
+  all `N` steps with the running couplings `b_0, ..., b_{N-1}` inside the block (`§5.1`, `§5.3`). The record asks only for the laws in the
+  next fields. -/
   ancestralKernel : ℝ → ℝ → ∀ (N : ℕ), Kernel (AncestralSite L N → M.G) M.G
   [ancestral_isMarkov : ∀ (β H : ℝ) (N : ℕ), IsMarkovKernel (ancestralKernel β H N)]
   /-- `G_eff`-equivariance of `ancestralKernel`: integrating a continuous test `g : G → ℂ`
@@ -811,8 +694,8 @@ structure PinnedTorusSystem (M : PCMGroupRep) where
   quarticTraceExpect : ℝ
   /-- Mean-zero symmetric Green function `𝒢_n` on `(ℤ / nℤ)²` for every `n ≥ 4`. -/
   T_green : ∀ (n : ℕ) [NeZero n], 4 ≤ n → TorusGreenData n
-  /-- Orthonormal Lie-algebra basis commutator squared norms `‖[T_a, T_b]‖²` (`a, b : Fin M.dim`)
-  satisfying the adjoint Casimir row sum `∑_a ‖[T_a, T_b]‖² = c_G` (`[Liu, §2.5]`). -/
+  /-- Real numbers `c_ab` (`a, b : Fin M.dim`) with `∑_a c_ab = c_G` for every `b`. In the model application they are the squared norms
+  `‖[T_a, T_b]‖²` for an orthonormal basis of the Lie algebra (`[Liu, §2.5]`). The record asks only for the sums. -/
   commSqNorm : Fin M.dim → Fin M.dim → ℝ
   commSqNorm_row_sum : ∀ b : Fin M.dim, ∑ a : Fin M.dim, commSqNorm a b = M.cG
   /-- General finite-dimensional Laplace + Haar Jacobian (`1 - c_G t² |X|² / 24`) perturbation
@@ -898,14 +781,14 @@ tensor-power theorem) for Lemma 5.2 (`lem:effective-types`) plus existence of a 
 left-acting irreducible representation of `G_eff` (such as the left adjoint representation
 `Ad_L`, whose kernel contains `Z(G) × G ⊇ diag Z(G)`).
 Notice `brauer_burnside_tensor_power` is stated for ANY abstract finite-dimensional faithful
-self-dual unitary representation `(W, ρW, J)` of `EffectiveGroup M.G` — the application to
+unitary representation `(W, ρW)` of `EffectiveGroup M.G` with a real structure `J` — the application to
 the concrete span of the matrix entries, separate-variable realization on `G^k`
 via `PiTensorProduct.lift`, normalization to unit Haar `L²` norm, supremum bound, and
 chord-Lipschitz regularity are all proved in Lean. -/
 structure EffectiveTypesExternalInputs (M : PCMGroupRep) where
-  /-- Classical Brauer–Burnside–Chevalley tensor-power theorem for compact groups:
-  for ANY continuous finite-dimensional faithful self-dual unitary representation `(W, ρW, J)`
-  of `EffectiveGroup M.G` (with continuous orbit maps `q ↦ ρW q w`) and ANY continuous
+  /-- The tensor-power theorem of Brauer, Burnside and Chevalley for `G_eff`:
+  for ANY continuous finite-dimensional faithful unitary representation `(W, ρW)` of `EffectiveGroup M.G` (with continuous orbit maps
+  `q ↦ ρW q w`) with a real structure `J` (conjugate-linear, `J (J w) = w`, commuting with the action), and ANY continuous
   irreducible unitary representation `π` of `EffectiveGroup M.G`, there exist `k ≥ 1` and a
   nonzero `G_eff`-equivariant linear map `Ψ : π.V →ₗ[ℂ] PiTensorProduct ℂ (fun _ : Fin k => W)`. -/
   brauer_burnside_tensor_power :
@@ -955,37 +838,6 @@ def IsEvenSquareSubseqLimit (M : PCMGroupRep) (β : ℝ)
           ∫ V : TorusConfig M (2 * k j), F (periodicExtendTorus M (2 * k j) V)
             ∂(torusGibbsMeasure M (2 * k j) β))
         Filter.atTop (nhds (∫ ω, F ω ∂μ))
-
-/-- Paper standing model eligibility predicate (`§1`, `[Liu, §2.5]`): `M` is a compact connected
-simple non-Abelian Lie group with a faithful unitary representation `ρ : G → U(repDim)` whose
-exact real Lie algebra `𝔤 = {X : Xᴴ = -X ∧ ∀ t : ℝ, exp(t X) ∈ range(ρ)}` has an orthonormal
-basis `{T_a}_{a : Fin M.dim}` in the Frobenius trace inner product, is closed under `matAd`, is
-simple as a real Lie algebra, and has `∑_b ∑_a ‖[T_a, T_b]‖_HS² = M.dim · M.cG`. This fixes both
-`M.dim = dim(𝔤)` and `M.cG = c_G`. -/
-structure IsSimpleNonAbelianModel (M : PCMGroupRep) : Prop where
-  /-- `M.G` is connected as a compact Lie group. -/
-  connected : ConnectedSpace M.G
-  /-- `M.G` is non-Abelian (so its left adjoint representation is nontrivial). -/
-  nonabelian : ∃ a b : M.G, a * b ≠ b * a
-  /-- Existence of an orthonormal basis `{T_a}_{a : Fin M.dim}` of the exact real tangent
-  Lie algebra `𝔤 = T_1(ρ(G)) ⊆ u(repDim)` (via `NormedSpace.exp`), closed under `matAd`,
-  simple as a real Lie algebra, with `∑_b ∑_a ‖[T_a, T_b]‖_HS² = M.dim · M.cG`. The last clause only
-  defines the number `c_G`. That the sum over `a` is `c_G` for every single `b` (Schur's lemma, `§1`) is
-  proved in `Proofs/SimpleModelBasis.lean`. -/
-  exists_orthonormal_lie_basis :
-    ∃ T : Fin M.dim → Matrix (Fin M.repDim) (Fin M.repDim) ℂ,
-      (∀ a, (T a)ᴴ = -T a) ∧
-      (∀ a b, frobInner (T a) (T b) = if a = b then 1 else 0) ∧
-      (∀ a, ∀ t : ℝ, ∃ g : M.G, M.ρ g = NormedSpace.exp ((t : ℂ) • T a)) ∧
-      (∀ X : Matrix (Fin M.repDim) (Fin M.repDim) ℂ,
-        Xᴴ = -X → (∀ t : ℝ, ∃ g : M.G, M.ρ g = NormedSpace.exp ((t : ℂ) • X)) →
-        X ∈ Submodule.span ℝ (Set.range T)) ∧
-      (∀ a b, matAd (T a) (T b) ∈ Submodule.span ℝ (Set.range T)) ∧
-      (∀ I : Submodule ℝ (Matrix (Fin M.repDim) (Fin M.repDim) ℂ),
-        I ≤ Submodule.span ℝ (Set.range T) →
-        (∀ X ∈ Submodule.span ℝ (Set.range T), ∀ Y ∈ I, matAd X Y ∈ I) →
-        I = ⊥ ∨ I = Submodule.span ℝ (Set.range T)) ∧
-      (∑ b : Fin M.dim, ∑ a : Fin M.dim, frobNormSq (matAd (T a) (T b)) = (M.dim : ℝ) * M.cG)
 
 /-- Independent general compact Lie group Haar small-ball volume lower bound (`§5.1`, standard
 exponential-coordinate volume comparison on compact Lie groups), stated without assuming any

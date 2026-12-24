@@ -2,6 +2,7 @@
 module
 
 public import Mathlib.Analysis.Normed.Module.Basic
+public import PCMMassGap.Defs.All
 public import PCMMassGap.Defs.Core
 public import PCMMassGap.Defs.Hilbert
 public import PCMMassGap.Defs.ExternalInputs
@@ -39,6 +40,10 @@ and Osterwalder–Schrader reflection Hilbert space & transfer operator.
 
 All qualifications of the paper are preserved: no invariant-sector gap, no mass ratios,
 and no uniqueness of Gibbs states are assumed or claimed.
+
+The theorems for single sections take records as hypotheses, for example `ScreeningExternalInputs M`. The three model applications
+below construct these records, the first one from `LiuStatements`, the other two without any outside hypothesis. The exception is
+`LiuWeightedSumInputs` in `liu_prop_6_4_sqrt_correction`. It is not constructed, and the main theorems do not use it.
 -/
 
 public section
@@ -60,8 +65,8 @@ public theorem ricci_one_loop_relation (M : PCMGroupRep) :
   Proofs.ricci_one_loop_relation_proof M
 
 /-- Abstract / Section 1 (`SU(N)` defining representation): For `N ≥ 2` and any `X, Y ∈ M_N(ℂ)`,
-`Tr_{M_N(ℂ)}(ad_X ∘ ad_Y) = 2 N Tr(X Y) - 2 Tr(X) Tr(Y)`. On `𝔰𝔲(N)` (traceless
-skew-Hermitian matrices), the adjoint trace form equals `2 N` times the defining trace form.
+`Tr_{M_N(ℂ)}(ad_X ∘ ad_Y) = 2 N Tr(X Y) - 2 Tr(X) Tr(Y)`. For `X, Y` in `𝔰𝔲(N)` (traceless
+skew-Hermitian matrices) this is `2 N Tr(X Y)`. That the trace of `ad_X ∘ ad_Y` over `𝔰𝔲(N)` is the same number is not formalized.
 `suNGroupRep N hN` is defined with `c_G = 2 N`, so `λ = N / 2` and `2π / λ = 8π / c_G = 4π / N`. That `2 N` is the
 Casimir number is proved in `suN_is_simple_nonabelian_model`. -/
 public theorem suN_adjoint_casimir (N : ℕ) (hN : 2 ≤ N) :
@@ -115,8 +120,8 @@ public theorem ordered_dual2_and_five_term :
       2 * ∑ i : Fin m, ∑ j : Fin m, D i j ^ 2) :=
   Proofs.ordered_dual2_and_five_term_proof
 
-/-- Section 2.4, two facts about numbers. (1) A lower bound for the Cauchy–Schwarz quotient. (2) The long steps: if
-`((32π / c_G) (C_b + 1))² ≤ A₀` and `(c_G / (8π))² ≤ A₀` (no negative overshoot), they reach `h ≤ A₀ log B`
+/-- Section 2.4, two facts about numbers. (1) A lower bound for the Cauchy–Schwarz quotient. (2) The long steps, for
+`c_G > 0`, `B ≥ 16`, `h₀ ≥ 0` and `C_b ≥ 0`: if `((32π / c_G) (C_b + 1))² ≤ A₀` and `(c_G / (8π))² ≤ A₀` (no negative overshoot), they reach `h ≤ A₀ log B`
 with total log-scale at most `(8π / c_G) h₀ + O(√(h₀ log B) + log B)`. -/
 public theorem screening_variance_and_telescoping :
     (∀ v Λ T eps Cvar : ℝ, 0 < v → 0 < Λ → 0 ≤ eps → 0 ≤ Cvar →
@@ -140,7 +145,7 @@ public theorem screening_variance_and_telescoping :
           (8 * Real.pi / cG) * (Cb + A₀) * Real.log B) :=
   Proofs.screening_variance_and_telescoping_proof
 
-/-- Proposition 2.1 (`prop:screen`): Quantitative finite-volume screening for the concrete
+/-- Proposition 2.1 (`prop:screen`), given the record `ScreeningExternalInputs M`: Quantitative finite-volume screening for the concrete
 nearest-neighbor Boltzmann expectation `finVolExpect M G_sub F` on square-lattice subgraphs
 with arbitrary pin sets, arbitrary pin values, and signed edge couplings `|β_e| ≤ β`, for
 every bounded measurable local observable with concrete zero left/right Haar average
@@ -166,11 +171,11 @@ public theorem prop_2_1_screening (M : PCMGroupRep) (S : ScreeningExternalInputs
         (8 * Real.pi / M.cG) * β + Casymp * Real.sqrt (β * Real.log β)) :=
   Proofs.prop_2_1_screening_proof M S
 
-/-- Corollary 2.2 (`cor:infinite`): For ANY infinite-volume DLR Gibbs probability measure `μ` at `β > 0`
+/-- Corollary 2.2 (`cor:infinite`), given the record `ScreeningExternalInputs M`: For ANY infinite-volume DLR Gibbs probability measure `μ` at `β > 0`
 (`IsGibbsState M hβ μ`, without stationarity or reflection positivity) and bounded measurable
 local functions `F, H` on `A, D` at distance `r ≥ 1` with `F` of concrete zero left or zero
 right Haar average, `‖∫ F * H ∂μ‖ ≤ C |A| ‖F‖_∞ ‖H‖_∞ e^{-a_β r}` and `∫ F ∂μ = 0`.
-Proved directly from Proposition 2.1 and the DLR specification (no extra external inputs). -/
+Proved directly from Proposition 2.1 and the DLR specification. -/
 public theorem cor_2_2_infinite_screening (M : PCMGroupRep)
     (S : ScreeningExternalInputs M) :
     ∃ (a : ℝ → ℝ) (Casymp β₀ : ℝ),
@@ -202,7 +207,7 @@ public theorem cor_2_2_infinite_screening (M : PCMGroupRep)
 /-- Section 3 (Group-target geometry checks): For skew-Hermitian `X` the inner products of `A* - 1` and `A - 1`
 with `X` are opposite, and a tangent and a normal matrix are orthogonal. (The paper uses this for the parity
 `y(q^*) = -y(q)` and for the cubic projection vertex.) Also the convex block-mean chord bound (`eq:block-mean-cost`), and small-ball capped-chord bound
-`torusCappedChordSum M t V ≤ 8 m² / H` whenever `torusMaxDistId M V ≤ H^{-1/2}`. -/
+`torusCappedChordSum M t V ≤ 8 m² / H` whenever `H > 0` and `torusMaxDistId M V ≤ H^{-1/2}`. -/
 public theorem group_block_geometry_checks :
     (∀ {N : ℕ} (A X : Matrix (Fin N) (Fin N) ℂ), Xᴴ = -X →
       frobInner (Aᴴ - 1) X = -frobInner (A - 1) X) ∧
@@ -258,7 +263,7 @@ public theorem prop_3_1_block_closure (M : PCMGroupRep)
                |B.kappa_seq h - B.kappa_lim| ≤ B.Cconv * ρ ^ h) :=
   Proofs.prop_3_1_block_closure_proof M B
 
-/-- Corollary 3.2 (`cor:terminal-density`): Given the bulk drift `∑_{h < s} α_h = -γ s + O_L(1)`,
+/-- Corollary 3.2 (`cor:terminal-density`), for a record `B : BlockClosureExternalInputs M`: Given the bulk drift `∑_{h < s} α_h = -γ s + O_L(1)`,
 for `β` sufficiently large with `H = √β` and `N = ⌊(β - H) / γ⌋`, all `N` steps stay in their
 admitted bands, the terminal inverse coupling is `H + O_L(log β)`,
 `N log L = (8π / c_G) β + o(β)`, pushing forward the ACTUAL bare torus Gibbs measure
@@ -330,7 +335,8 @@ public theorem lemma_4_1_pinned_torus (M : PCMGroupRep) (PT : PinnedTorusSystem 
   Proofs.lemma_4_1_pinned_torus_proof M PT n hn
 
 /-- Section 4 (Doubling cancellation & winding series convergence):
-`4 n² r_n² - (2n)² r_{2n}² = -3/2 + 15/(16 n²)` and the winding-error series converges. -/
+`4 n² r_n² - (2n)² r_{2n}² = -3/2 + 15/(16 n²)` for `n ≥ 1`, and the winding-error series converges for `m ≥ 1`, `L ≥ 2`, `c > 0` and
+`C_w ≥ 1`. -/
 public theorem doubling_cancellation_and_winding_sum :
     (∀ n : ℕ, 1 ≤ n →
       4 * (n : ℝ) ^ 2 * (torusRN n) ^ 2 - (2 * (n : ℝ)) ^ 2 * (torusRN (2 * n)) ^ 2 =
@@ -341,7 +347,8 @@ public theorem doubling_cancellation_and_winding_sum :
           Real.exp (-c * (m : ℝ) * (L : ℝ) ^ j))) :=
   Proofs.doubling_cancellation_and_winding_sum_proof
 
-/-- Proposition 4.2 (`prop:drift`): Using Lemma 4.1 on the same pinned torus partition
+/-- Proposition 4.2 (`prop:drift`), given the records `BlockClosureExternalInputs M`, `PinnedTorusSystem M` and
+`DriftExternalInputs M B PT`: Using Lemma 4.1 on the same pinned torus partition
 function `pinnedTorusZ M n β` (`PT`), the bulk drift coefficients satisfy
 `∑_{h < s} α_h = -s (c_G log L / (8π)) + O_L(1)` uniformly in `s`. -/
 public theorem prop_4_2_drift (M : PCMGroupRep)
@@ -353,7 +360,7 @@ public theorem prop_4_2_drift (M : PCMGroupRep)
 
 /-! ### Section 5: Relative entropy alignment, effective types, transfer operator, Theorem 1.1 -/
 
-/-- Lemma 5.1 (`lem:terminal-entropy`): In every translation-invariant infinite-volume DLR
+/-- Lemma 5.1 (`lem:terminal-entropy`), for a record `B : BlockClosureExternalInputs M`: In every translation-invariant infinite-volume DLR
 Gibbs state `μ` (without reflection positivity), for BOTH coordinate directions
 `dir ∈ {time, space}`, the concrete expected squared adjacent terminal chord
 `terminalSqEdgeExpect M B μ N dir` satisfies `≤ C (log H) / (H t_H)` uniformly in `μ` and
@@ -389,9 +396,9 @@ public theorem effective_action_kernel {G : Type*} [Group G] :
     ∀ p : G × G, (∀ u : G, leftRightAct p u = u) ↔ p ∈ diagCenter G :=
   Proofs.effective_action_kernel_proof
 
-/-- Lemma 5.2 (`lem:effective-types`): For EVERY continuous irreducible unitary representation
+/-- Lemma 5.2 (`lem:effective-types`), given the record `EffectiveTypesExternalInputs M`: For EVERY continuous irreducible unitary representation
 `π : EffectiveIrrep M` of `G_eff` (including the trivial representation), there exist a finite
-`k ≥ 1` and a smooth chord-Lipschitz matrix-entry polynomial `f : G^k → ℂ` with genuine
+`k ≥ 1` and a chord-Lipschitz matrix-entry polynomial `f : G^k → ℂ` with genuine
 `EffectiveGroup M.G`-intertwiner realization (`TransformsAsType M π f`) and exact product
 Haar `L²` norm `haarL2Sq M f = 1`. -/
 public theorem lemma_5_2_effective_types (M : PCMGroupRep)
@@ -422,15 +429,15 @@ public theorem os_contraction_and_spectral_bounds :
       0 < r ∧ spectralGap r ≤ Real.log (2 * supNorm ^ 2) / (2 * (ℓ : ℝ) + 1)) :=
   Proofs.os_contraction_and_spectral_bounds_proof
 
-/-- Theorem 1.1(a): At every `β > 0`, every translation-invariant site/bond reflection-positive
+/-- Theorem 1.1(a), given the record `ScreeningExternalInputs M`: At every `β > 0`, every translation-invariant site/bond reflection-positive
 DLR Gibbs state `μ : RPState M β` is invariant under `EffectiveGroup M.G` (`IsGeffInvariant`).
-Proved directly from Corollary 2.2 without extra transfer-system hypotheses. -/
+Proved directly from Corollary 2.2. -/
 public theorem thm_1_1_a_invariance (M : PCMGroupRep) (S : ScreeningExternalInputs M) :
     ∀ β > 0, ∀ μ : RPState M β, IsGeffInvariant M μ.measure := by
   rcases cor_2_2_infinite_screening M S with ⟨_, _, _, _, _, _, _, _, hZero⟩
   exact Proofs.thm_1_1_a_invariance_helper M hZero
 
-/-- Theorem 1.1(b): At every `β > 0`, for every `μ : RPState M β`, on the concrete orthogonal
+/-- Theorem 1.1(b), given the record `ScreeningExternalInputs M`: At every `β > 0`, for every `μ : RPState M β`, on the concrete orthogonal
 complement `H_charged = H_invᗮ` of `G_eff`-invariant vectors in `ReflectionHilbert M μ`,
 the restricted transfer operator norm `‖T|_{ℋ_1^⊥}‖` is strictly below `1`. -/
 public theorem thm_1_1_b_charged_gap (M : PCMGroupRep) (S : ScreeningExternalInputs M) :
@@ -449,7 +456,7 @@ public theorem thm_1_1_b_charged_gap (M : PCMGroupRep) (S : ScreeningExternalInp
       (fun K D h1 h2 h3 => hOS.2.1 (transferOp M μ) K D (a β) (hOS.1 M β μ).1 (ha_pos β hβ) h1 h2 h3)
   exact lt_of_le_of_lt hle (Real.exp_lt_one_iff.mpr (by linarith [ha_pos β hβ]))
 
-/-- Theorem 1.1(c): At every `β > 0`, for every `μ : RPState M β` and every nontrivial
+/-- Theorem 1.1(c), given the records `ScreeningExternalInputs M` and `EffectiveTypesExternalInputs M`: At every `β > 0`, for every `μ : RPState M β` and every nontrivial
 irreducible unitary representation `π : EffectiveIrrep M` of `G_eff`, the concrete closed
 isotypic space `H_sector M μ hInv π` is nonzero (`≠ ⊥`), `0 < ‖T|_{ℋ_π}‖ < 1`, and the gap
 `m_π = -log ‖T|_{ℋ_π}‖` is strictly positive and finite. Proved via two-slice DLR conditioning,
@@ -468,7 +475,7 @@ public theorem thm_1_1_c_sector_occurrence_and_gap (M : PCMGroupRep)
   obtain ⟨R⟩ := lemma_5_2_effective_types M ET π
   exact ⟨hInv, Proofs.thm_1_1_c_sector_occurrence_and_gap_helper M hβ μ hInv π hπ hlt1 R⟩
 
-/-- Theorem 1.1(d): For each fixed nontrivial irreducible unitary representation
+/-- Theorem 1.1(d), given the records `ScreeningExternalInputs M`, `BlockClosureExternalInputs M`, `PinnedTorusSystem M`, `DriftExternalInputs M B PT` and `EffectiveTypesExternalInputs M`: For each fixed nontrivial irreducible unitary representation
 `π : EffectiveIrrep M` of `G_eff`, uniformly over all `μ : RPState M β` (threshold independent
 of the state), `lim_{β → ∞} (-log m_π) / β = 8π / c_G` (`= 2π / λ`). Proved via Corollary 2.2
 screening lower bound, Corollary 3.2 + Proposition 4.2 admitted depth, Lemma 5.1 KL alignment,
@@ -490,7 +497,7 @@ public theorem thm_1_1_d_sector_log_law (M : PCMGroupRep)
      fun β μ K D a hs ha h1 h2 h3 => hOS.2.1 (transferOp M μ) K D a hs ha h1 h2 h3,
      hOS.2.2⟩
 
-/-- Theorem 1.1(e): The same uniform logarithmic mass-gap limit `8π / c_G` (`= 2π / λ`) holds
+/-- Theorem 1.1(e), given the same five records: The same uniform logarithmic mass-gap limit `8π / c_G` (`= 2π / λ`) holds
 on the entire concrete charged complement `H_charged = H_invᗮ` and on the concrete
 left-invariant complement `H_left_charged = H_left_invᗮ` (`§5.3`). -/
 public theorem thm_1_1_e_complement_log_law (M : PCMGroupRep)
@@ -511,7 +518,7 @@ public theorem thm_1_1_e_complement_log_law (M : PCMGroupRep)
      fun β μ K D a hs ha h1 h2 h3 => hOS.2.1 (transferOp M μ) K D a hs ha h1 h2 h3⟩
     (thm_1_1_d_sector_log_law M S B PT DR ET)
 
-/-- Abstract / Introduction `SU(N)` defining representation specialization:
+/-- Abstract / Introduction `SU(N)` defining representation specialization, given the same five records for `suNGroupRep N hN`:
 For `SU(N) = Matrix.specialUnitaryGroup (Fin N) ℂ` (`N ≥ 2`) in its defining representation
 `suNGroupRep N hN`, the uniform logarithmic mass-gap coefficient equals `4π / N`
 (`= 2π / λ = 8π / c_G`) for every fixed nontrivial type `π`, on `ℋ_1^⊥`, and on `ℋ_left^⊥`. -/
@@ -549,16 +556,13 @@ public theorem nonvacuity_su2_physical_sanity : Nonempty SU2PhysicalSanityWitnes
 
 /-! ### Physical-model eligibility, application obligations & model-level Theorem 1.1 (§1–§5) -/
 
-/-- Standing eligibility of `SU(N)` (`N ≥ 2`, defining representation): `suNGroupRep N hN` is
-compact, connected, non-Abelian, and has exact real Lie algebra `𝔰𝔲(N)` (via `NormedSpace.exp`)
-which is simple with orthonormal Frobenius basis of dimension `N² - 1` and adjoint Casimir
-`c_G = 2 N`. -/
+/-- `SU(N)` with `N ≥ 2`, `dim = N² - 1` and `c_G = 2N` is one of the groups of the theorem. This needs no hypothesis from outside. -/
 public theorem suN_is_simple_nonabelian_model (N : ℕ) (hN : 2 ≤ N) :
     IsSimpleNonAbelianModel (suNGroupRep N hN) :=
   Proofs.suN_is_simple_nonabelian_model_proof N hN
 
 /-- Model application 1 (Section 2, screening): For every eligible simple non-Abelian compact
-Lie group model `M`, given only the outside inputs `LiuStatements` from `[Liu]` (Prop. 5.1 as printed, one
+Lie group model `M`, given only the outside inputs `LiuStatements` from `[Liu]` (Prop. 5.1 with `κ` replaced by `repDim`, one
 short step of §6.9, and Prop. 7.5; no sharp all-axis PCM long-step jump or score covariance is
 assumed), a record `ScreeningExternalInputs M` exists. In the proof its Hessian is the actual pinned-cell
 Hessian of the finite-volume Boltzmann measures `finVolExpect`, and its score numbers are explicit bounds for the
@@ -602,13 +606,17 @@ public theorem model_rpstate_and_effective_types_application (M : PCMGroupRep)
         ∃ r : RPState M β, r.measure = μ)) :=
   Proofs.model_rpstate_and_effective_types_application_proof M hM generalCompactGroupFacts
 
-/-- **Theorem 1.1 (a) to (e)** from the statements of Liu: For EVERY eligible simple
-non-Abelian compact Lie group model `M`, taking ONLY the statements of Liu
-(`LiuStatements`), every `RPState M β` (`β > 0`) is
-`G_eff`-invariant, has charged transfer norm `< 1`, realizes every nontrivial type `π` with
-`0 < ‖T|_{ℋ_π}‖ < 1`, and obeys the uniform logarithmic mass-gap law
-`lim_{β → ∞} (-log m) / β = 8π / c_G` (`= 2π / λ`) in every fixed nontrivial sector `ℋ_π`,
-on `ℋ_1^⊥`, and on `ℋ_left^⊥`. -/
+/-- **Theorem 1.1 of the paper.** Let `M` be a compact connected group with a simple non-Abelian Lie algebra and a faithful unitary
+representation, and assume the three statements of Liu. For every `β > 0` and every state in `RPState M β`:
+(a) the state is invariant under `G_eff`;
+(b) the norm of the transfer operator on the charged subspace is below one;
+(c) for every nontrivial type `π` the sector is not zero, and the norm there lies strictly between zero and one, so the gap is positive
+and finite.
+For `β → ∞`:
+(d) for every nontrivial type `π`, `-log(m_π) / β` tends to `8π / c_G`, uniformly in the states;
+(e) the same limit holds for the gap on the charged subspace, and for the gap on the complement of the left-invariant vectors
+(this last one is proved at the end of Section 5).
+Nothing is claimed about the invariant sector, about ratios of masses, or about uniqueness of the states. -/
 public theorem thm_1_1_model_from_general_facts (M : PCMGroupRep)
     (hM : IsSimpleNonAbelianModel M)
     (L_scr : LiuStatements) :
@@ -641,10 +649,8 @@ public theorem thm_1_1_model_from_general_facts (M : PCMGroupRep)
     thm_1_1_d_sector_log_law M S B PT DR ET,
     thm_1_1_e_complement_log_law M S B PT DR ET⟩
 
-/-- **Theorem 1.1 for `SU(N)`** in the defining representation (`N ≥ 2`) from the statements
-of Liu: taking ONLY `LiuStatements`, `suNGroupRep N hN` obeys the uniform logarithmic
-mass-gap law `4π / N` (`= 2π / λ = 8π / c_G`) in every fixed nontrivial sector, on `ℋ_1^⊥`,
-and on `ℋ_left^⊥`. -/
+/-- **The case `SU(N)`** for `N ≥ 2` in the defining representation, where `c_G = 2N`: the three limits of (d) and (e) are `4π / N`. The
+clauses (a) to (c) follow from the theorem before and the theorem after this one. -/
 public theorem thm_1_1_suN_from_general_facts (N : ℕ) (hN : 2 ≤ N)
     (L_scr : LiuStatements) :
     (∀ π : EffectiveIrrep (suNGroupRep N hN), π.IsNontrivial →
@@ -662,5 +668,11 @@ public theorem thm_1_1_suN_from_general_facts (N : ℕ) (hN : 2 ≤ N)
   rcases model_block_pinned_and_drift_application (suNGroupRep N hN) hM with ⟨B, PT, ⟨DR⟩⟩
   rcases model_rpstate_and_effective_types_application (suNGroupRep N hN) hM with ⟨⟨ET⟩, _⟩
   exact thm_1_1_suN_defining N hN S B PT DR ET
+
+/-- For every group of the theorem and every `β > 0` there is a state with all the properties of `RPState`, so the theorem is not empty.
+This needs no hypothesis from outside. -/
+public theorem exists_rpState (M : PCMGroupRep) (hM : IsSimpleNonAbelianModel M) :
+    ∀ β > 0, Nonempty (RPState M β) :=
+  fun β hβ => ⟨((model_rpstate_and_effective_types_application M hM).2 β hβ).1.choose⟩
 
 end PCMMassGap
